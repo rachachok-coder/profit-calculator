@@ -232,7 +232,7 @@
         ค่าแอดแพงเพราะภาพ/คลิปยังไม่หยุดนิ้วใช่ไหม? ให้ทีม AI ช่วยประเมินฟรี
       </p>
       <a
-        href="https://line.me/R/ti/p/@YOUR_LINE_OA_ID?text=%E0%B8%AA%E0%B8%A7%E0%B8%B1%E0%B8%AA%E0%B8%94%E0%B8%B5%E0%B8%84%E0%B9%88%E0%B8%B0%20%E0%B8%89%E0%B8%B1%E0%B8%99%E0%B8%81%E0%B8%94%E0%B8%84%E0%B8%B3%E0%B8%99%E0%B8%A7%E0%B8%93%E0%B9%83%E0%B8%99%E0%B9%81%E0%B8%AD%E0%B8%9B%E0%B9%81%E0%B8%A5%E0%B9%89%E0%B8%A7%E0%B8%82%E0%B8%B6%E0%B9%89%E0%B8%99%E0%B8%AA%E0%B8%B5%E0%B9%81%E0%B8%94%E0%B8%87%20%E0%B8%AD%E0%B8%A2%E0%B8%B2%E0%B8%81%E0%B8%82%E0%B8%AD%E0%B8%9B%E0%B8%A3%E0%B8%B6%E0%B8%81%E0%B8%A9%E0%B8%B2%E0%B8%9B%E0%B8%A3%E0%B8%B1%E0%B8%9A%E0%B8%A0%E0%B8%B2%E0%B8%9E/%E0%B8%84%E0%B8%A5%E0%B8%B4%E0%B8%9B%E0%B9%80%E0%B8%9E%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%A5%E0%B8%94%E0%B8%84%E0%B9%88%E0%B8%B2%E0%B9%81%E0%B8%AD%E0%B8%94%E0%B8%84%E0%B9%88%E0%B8%B0"
+        href="https://line.me/R/ti/p/@100cmvir?text=%E0%B8%AA%E0%B8%A7%E0%B8%B1%E0%B8%AA%E0%B8%94%E0%B8%B5%E0%B8%84%E0%B9%88%E0%B8%B0%20%E0%B8%89%E0%B8%B1%E0%B8%99%E0%B8%81%E0%B8%94%E0%B8%84%E0%B8%B3%E0%B8%99%E0%B8%A7%E0%B8%93%E0%B9%83%E0%B8%99%E0%B9%81%E0%B8%AD%E0%B8%9B%E0%B9%81%E0%B8%A5%E0%B9%89%E0%B8%A7%E0%B8%82%E0%B8%B6%E0%B9%89%E0%B8%99%E0%B8%AA%E0%B8%B5%E0%B9%81%E0%B8%94%E0%B8%87%20%E0%B8%AD%E0%B8%A2%E0%B8%B2%E0%B8%81%E0%B8%82%E0%B8%AD%E0%B8%9B%E0%B8%A3%E0%B8%B6%E0%B8%81%E0%B8%A9%E0%B8%B2%E0%B8%9B%E0%B8%A3%E0%B8%B1%E0%B8%9A%E0%B8%A0%E0%B8%B2%E0%B8%9E/%E0%B8%84%E0%B8%A5%E0%B8%B4%E0%B8%9B%E0%B9%80%E0%B8%9E%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%A5%E0%B8%94%E0%B8%84%E0%B9%88%E0%B8%B2%E0%B9%81%E0%B8%AD%E0%B8%94%E0%B8%84%E0%B9%88%E0%B8%B0"
         target="_blank"
         rel="noopener noreferrer"
         class="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-green-600 hover:bg-green-700 text-white text-xs font-semibold shadow-sm transition whitespace-nowrap"
@@ -816,16 +816,20 @@
       document.getElementById('chat-breakeven').textContent = beRoas > 0 ? `ROAS ${beRoas.toFixed(2)}x` : '-';
       document.getElementById('chat-status-title').textContent = `กำไรสุทธิ ฿${profit.toFixed(2)} / ออเดอร์`;
 
-      if (profit < 0) {
-        applyStatusStyle('chat-status-card', 'chat-status-icon', 'chat-status-badge', 'bad', 'ขาดทุน — ควรหยุดแอด');
-        document.getElementById('chat-status-desc').textContent = `ต้องลดค่าแอดให้ต่ำกว่า ฿${Math.max(maxCPA, 0).toFixed(2)} หรือจัดโปรเซ็ตเพิ่มยอดบิล`;
-      } else if (margin < 15) {
-        applyStatusStyle('chat-status-card', 'chat-status-icon', 'chat-status-badge', 'warn', 'กำไรบาง — ต้องคุมแอด');
-        document.getElementById('chat-status-desc').textContent = 'ควรอัปราคาหรือขายเป็นเซ็ต 2-3 ชิ้นเพื่อลดต้นทุนค่าแอดต่อตัว';
-      } else {
-        applyStatusStyle('chat-status-card', 'chat-status-icon', 'chat-status-badge', 'good', 'กำไรดี — ขยายแอดได้');
-        document.getElementById('chat-status-desc').textContent = 'มีพื้นที่เหลือสำหรับสเกลแอดและทำโปรโมชันต่อได้สบาย';
-      }
+const lineCta = document.getElementById('chat-line-cta');
+  if (profit < 0) {
+    applyStatusStyle('chat-status-card', 'chat-status-icon', 'chat-status-badge', 'bad', 'ขาดทุน — ควรหยุดแอด');
+    document.getElementById('chat-status-desc').textContent = `ต้องลดค่าแอดให้ต่ำกว่า ฿${Math.max(maxCPA, 0).toFixed(2)} หรือจัดโปรเซ็ตเพิ่มยอดบิล`;
+    if (lineCta) lineCta.classList.remove('hidden');
+  } else if (margin < 15) {
+    applyStatusStyle('chat-status-card', 'chat-status-icon', 'chat-status-badge', 'warn', 'กำไรบาง — ต้องคุมแอด');
+    document.getElementById('chat-status-desc').textContent = 'ควรอัปราคาหรือขายเป็นเซ็ต 2–3 ชิ้นเพื่อลดต้นทุนค่าแอดต่อตัว';
+    if (lineCta) lineCta.classList.add('hidden');
+  } else {
+    applyStatusStyle('chat-status-card', 'chat-status-icon', 'chat-status-badge', 'good', 'กำไรดี — ขยายแอดได้');
+    document.getElementById('chat-status-desc').textContent = 'มีพื้นที่เหลือสำหรับสเกลแอดและทำโปรโมชันต่อได้สบาย';
+    if (lineCta) lineCta.classList.add('hidden');
+  }
 
       // Promo sets (1, 2, 3 pieces)
       const tbody = document.getElementById('chat-promo-tbody');
