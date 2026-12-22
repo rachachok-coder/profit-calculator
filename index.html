@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profit &amp; Ad Calculator Studio — ระบบคำนวณกำไรแอดและจัดโปรเซ็ตสำหรับแม่ค้าออนไลน์</title>
+  <!-- Load Google Fonts with clean offline Thai system fallback -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"IBM Plex Sans Thai"', '"Noto Sans Thai"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Tahoma', 'sans-serif'],
+          },
+          colors: {
+            canvas: '#F8FAFC',
+            ink: '#0F172A',
+            profit: '#059669',
+            warning: '#D97706',
+            danger: '#DC2626',
+            brand: '#4F46E5',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom polished UI accents & offline-safe range slider styling */
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      font-family: "IBM Plex Sans Thai", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #E2E8F0;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #4F46E5;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #4F46E5;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-elevated {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+    }
+
+    @media (max-width: 640px) {
+      .hide-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .hide-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div id="toast-inner" class="bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 whitespace-nowrap">
+      <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+      </svg>
+      <span id="toast-text">บันทึกเรียบร้อยแล้ว</span>
+    </div>
+  </div>
+
+  <!-- Custom Reset Confirmation Modal (No browser confirm/alert) -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-[2px] p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+      <h3 class="text-lg font-bold text-slate-900 mb-2">รีเซ็ตข้อมูลตัวอย่าง?</h3>
+      <p class="text-sm text-slate-600 leading-relaxed mb-5">
+        ระบบจะนำค่าตัวเลขเริ่มต้นและสินค้าตัวอย่าง 2 รายการกลับมาแทนที่ค่าปัจจุบันในหน้าคำนวณ (สินค้าอื่นที่คุณบันทึกไว้ในคลังจะยังคงอยู่หากเลือกเฉพาะรีเซ็ตหน้าคำนวณ)
+      </p>
+      <div class="flex flex-col sm:flex-row gap-2.5 justify-end">
+        <button id="modal-cancel" type="button" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+          ยกเลิก
+        </button>
+        <button id="modal-reset-inputs" type="button" class="px-4 py-2.5 rounded-xl text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 transition">
+          รีเซ็ตหน้าคำนวณ
+        </button>
+        <button id="modal-reset-all" type="button" class="px-4 py-2.5 rounded-xl text-sm font-medium text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition">
+          ล้างและโหลดตัวอย่างใหม่
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Brand / Title -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">Profit &amp; Ad Calculator Studio</h1>
+            <p class="text-xs text-slate-500 flex items-center gap-1.5">
+              <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+              <span class="truncate">ใช้งานออฟไลน์ในเครื่อง 100% — ข้อมูลไม่ถูกส่งออกภายนอก</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Mode Toggle & Reset Button -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 w-full sm:w-auto">
+            <button id="mode-chat-btn" type="button" class="flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">
+              ยิงแอดแชต (FB / LINE)
+            </button>
+            <button id="mode-platform-btn" type="button" class="flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">
+              แพลตฟอร์ม (TikTok / Shopee)
+            </button>
+          </div>
+          <button id="open-reset-btn" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition flex items-center gap-1.5 shrink-0">
+            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            รีเซ็ตตัวอย่าง
+          </button>
+        </div>
+      </div>
+
+      <!-- Segmented Tabs -->
+      <nav class="mt-3 flex gap-1.5 overflow-x-auto hide-scrollbar pb-0.5" aria-label="เมนูหลัก">
+        <button data-tab="calculator" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5">
+          <span>1. คำนวณกำไร &amp; จุดคุ้มทุนแอด</span>
+        </button>
+        <button data-tab="bundle" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5">
+          <span>2. จัดโปรเซ็ตคุ้มกำไร</span>
+        </button>
+        <button data-tab="library" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5">
+          <span>3. คลังสินค้าที่บันทึกไว้</span>
+          <span id="library-count-badge" class="ml-0.5 px-1.5 py-0.5 text-[11px] rounded-full bg-slate-200 text-slate-700 font-bold">2</span>
+        </button>
+        <button data-tab="guide" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5">
+          <span>4. คู่มือใช้งานเร็ว</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- ==================== TAB 1: CALCULATOR ==================== -->
+    <section id="tab-calculator" class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left Column: Inputs -->
+        <div class="lg:col-span-5 space-y-5">
+          <!-- Product & Cost Inputs Card -->
+          <div class="card-elevated rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-bold text-slate-900">ข้อมูลสินค้าและต้นทุน</h2>
+              <span id="active-channel-pill" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
+                ยิงแอดแชต
+              </span>
+            </div>
+
+            <div>
+              <label for="inp-name" class="block text-xs font-semibold text-slate-600 mb-1.5">ชื่อสินค้า</label>
+              <input id="inp-name" type="text" placeholder="เช่น เสื้อแฟชั่นเกาหลี" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm font-medium transition" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="inp-cost" class="block text-xs font-semibold text-slate-600 mb-1.5">ต้นทุนสินค้า (บาท/ชิ้น)</label>
+                <input id="inp-cost" type="number" min="0" step="1" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm font-semibold tabular-nums transition" />
+              </div>
+              <div>
+                <label for="inp-price" class="block text-xs font-semibold text-slate-600 mb-1.5">ราคาขายปลีก (บาท/ชิ้น)</label>
+                <input id="inp-price" type="number" min="0" step="1" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm font-semibold tabular-nums text-indigo-700 transition" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="inp-pack" class="block text-xs font-semibold text-slate-600 mb-1.5">ค่าแพ็ก/ของแถม (ต่อออเดอร์)</label>
+                <input id="inp-pack" type="number" min="0" step="1" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm font-semibold tabular-nums transition" />
+              </div>
+              <div>
+                <label for="inp-ship" class="block text-xs font-semibold text-slate-600 mb-1.5">ค่าส่งที่ร้านช่วยออก (ต่อออเดอร์)</label>
+                <input id="inp-ship" type="number" min="0" step="1" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm font-semibold tabular-nums transition" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="inp-rts-loss" class="block text-xs font-semibold text-slate-600 mb-1.5">ต้นทุนสูญเสีย/ตีกลับ (บาท/บิล)</label>
+                <input id="inp-rts-loss" type="number" min="0" step="1" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm font-semibold tabular-nums transition" />
+              </div>
+              <div>
+                <label for="inp-goal" class="block text-xs font-semibold text-slate-600 mb-1.5">เป้ากำไรสุทธิ (บาท/เดือน)</label>
+                <input id="inp-goal" type="number" min="0" step="1000" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm font-semibold tabular-nums text-emerald-700 transition" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Channel Specific Card: Chat Mode -->
+          <div id="panel-chat-inputs" class="card-elevated rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-bold text-slate-900">ตัวแปรยิงแอดแชต (FB / LINE)</h2>
+              <button id="toggle-daily-converter" type="button" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 underline underline-offset-2">
+                คำนวณจากงบแอด/วัน
+              </button>
+            </div>
+
+            <!-- Optional Daily Ad Spend Converter -->
+            <div id="daily-converter-box" class="hidden p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-100 space-y-3">
+              <p class="text-xs font-medium text-indigo-900">ใส่ยอดงบแอดรวมและจำนวนแชตวันนี้ เพื่อคำนวณค่าแอดต่อแชตอัตโนมัติ</p>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-semibold text-indigo-800 mb-1">งบแอดวันนี้ (บาท)</label>
+                  <input id="conv-spend" type="number" min="0" value="1000" class="w-full px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white text-sm font-semibold tabular-nums outline-none focus:border-indigo-500" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-indigo-800 mb-1">จำนวนแชตที่ได้</label>
+                  <input id="conv-chats" type="number" min="1" value="40" class="w-full px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white text-sm font-semibold tabular-nums outline-none focus:border-indigo-500" />
+                </div>
+              </div>
+              <button id="apply-converter-btn" type="button" class="w-full py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+                นำค่าเฉลี่ยต่อแชตไปใช้
+              </button>
+            </div>
+
+            <div>
+              <div class="flex justify-between items-center mb-1.5">
+                <label for="inp-cpc" class="text-xs font-semibold text-slate-600">ค่าแอดเฉลี่ยต่อ 1 แชต (บาท)</label>
+                <span class="text-xs font-semibold text-slate-400">ปรับตามจริงในตัวจัดการโฆษณา</span>
+              </div>
+              <input id="inp-cpc" type="number" min="0" step="1" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm font-semibold tabular-nums transition" />
+            </div>
+
+            <div>
+              <div class="flex justify-between items-center mb-1.5">
+                <label for="inp-close-rate" class="text-xs font-semibold text-slate-600">อัตราปิดการขาย (จากทุก 10 แชต)</label>
+                <span id="close-rate-label" class="text-xs font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md tabular-nums">ปิดได้ 2 / 10 แชต (20%)</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <input id="inp-close-slider" type="range" min="0.5" max="10" step="0.5" class="flex-1" />
+                <input id="inp-close-rate" type="number" min="0.5" max="10" step="0.5" class="w-20 px-2.5 py-2 rounded-xl border border-slate-200 text-sm font-bold text-center tabular-nums outline-none focus:border-indigo-500" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="inp-cod-fee" class="block text-xs font-semibold text-slate-600 mb-1.5">ค่าธรรมเนียมโอน/COD (%)</label>
+                <input id="inp-cod-fee" type="number" min="0" max="50" step="0.5" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm font-semibold tabular-nums transition" />
+              </div>
+              <div>
+                <label for="inp-chat-rts" class="block text-xs font-semibold text-slate-600 mb-1.5">อัตราตีกลับ / ยกเลิก (%)</label>
+                <input id="inp-chat-rts" type="number" min="0" max="80" step="0.5" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm font-semibold tabular-nums transition" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Channel Specific Card: Platform Mode -->
+          <div id="panel-platform-inputs" class="hidden card-elevated rounded-2xl p-5 space-y-4">
+            <h2 class="text-base font-bold text-slate-900">ตัวแปรแพลตฟอร์ม (TikTok / Shopee)</h2>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="inp-plat-fee" class="block text-xs font-semibold text-slate-600 mb-1.5">ค่าธรรมเนียมแพลตฟอร์ม (%)</label>
+                <input id="inp-plat-fee" type="number" min="0" max="50" step="0.5" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm font-semibold tabular-nums transition" />
+              </div>
+              <div>
+                <label for="inp-aff-fee" class="block text-xs font-semibold text-slate-600 mb-1.5">ค่าคอมนายหน้า Affiliate (%)</label>
+                <input id="inp-aff-fee" type="number" min="0" max="60" step="0.5" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm font-semibold tabular-nums transition" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="inp-plat-ad-pct" class="block text-xs font-semibold text-slate-600 mb-1.5">สัดส่วนค่าแอดต่อยอดขาย (%)</label>
+                <input id="inp-plat-ad-pct" type="number" min="0" max="100" step="0.5" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm font-semibold tabular-nums transition" />
+              </div>
+              <div>
+                <label for="inp-plat-rts" class="block text-xs font-semibold text-slate-600 mb-1.5">อัตราตีกลับ / ยกเลิก (%)</label>
+                <input id="inp-plat-rts" type="number" min="0" max="80" step="0.5" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm font-semibold tabular-nums transition" />
+              </div>
+            </div>
+
+            <p id="plat-roas-hint" class="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+              เทียบเท่า ROAS เป้าหมายประมาณ 6.67x
+            </p>
+          </div>
+
+          <!-- Save Action Button -->
+          <button id="save-sku-btn" type="button" class="w-full py-3 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-sm font-bold shadow-sm transition flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z" />
+            </svg>
+            บันทึกสินค้านี้ลงคลัง (เปรียบเทียบ)
+          </button>
+        </div>
+
+        <!-- Right Column: Live Results & Verdict -->
+        <div class="lg:col-span-7 space-y-5">
+
+          <!-- Health Verdict Banner -->
+          <div id="verdict-banner" class="rounded-2xl p-5 border transition-colors">
+            <div class="flex items-start gap-3.5">
+              <div id="verdict-icon" class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5"></div>
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <span id="verdict-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full"></span>
+                  <span class="text-xs font-medium text-slate-600">วิเคราะห์สุขภาพแอดอัตโนมัติ</span>
+                </div>
+                <h3 id="verdict-title" class="text-base sm:text-lg font-bold text-slate-900"></h3>
+                <ul id="verdict-actions" class="mt-2.5 space-y-1.5 text-sm text-slate-700 list-disc pl-5"></ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Primary KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="card-elevated rounded-2xl p-4">
+              <p class="text-xs font-semibold text-slate-500 mb-1">กำไรสุทธิจริงต่อ 1 ออเดอร์</p>
+              <p id="res-profit" class="text-2xl font-bold tabular-nums text-emerald-600">฿0.00</p>
+              <p id="res-margin" class="text-xs font-semibold text-slate-500 mt-1 tabular-nums">Net Margin 0.0%</p>
+            </div>
+            <div class="card-elevated rounded-2xl p-4">
+              <p class="text-xs font-semibold text-slate-500 mb-1">ค่าแอดจริงต่อ 1 ออเดอร์</p>
+              <p id="res-cpa" class="text-2xl font-bold tabular-nums text-slate-900">฿0.00</p>
+              <p id="res-max-cpa" class="text-xs font-semibold text-indigo-600 mt-1 tabular-nums">คุ้มทุนสูงสุด (Max CPA): ฿0</p>
+            </div>
+            <div class="card-elevated rounded-2xl p-4">
+              <p class="text-xs font-semibold text-slate-500 mb-1">ออเดอร์ที่ต้องปิด / วัน</p>
+              <p id="res-orders-day" class="text-2xl font-bold tabular-nums text-slate-900">0 บิล</p>
+              <p id="res-budget-month" class="text-xs font-semibold text-slate-500 mt-1 tabular-nums">งบแอด/เดือน ≈ ฿0</p>
+            </div>
+          </div>
+
+          <!-- Secondary Key Break-Even Metrics -->
+          <div class="card-elevated rounded-2xl p-5">
+            <h3 class="text-sm font-bold text-slate-900 mb-3">ตัวเลขจุดคุ้มทุนสำคัญที่ต้องจำ</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <p id="sub-metric-1-label" class="text-[11px] font-semibold text-slate-500 mb-1">ค่าแอด/แชตสูงสุด</p>
+                <p id="sub-metric-1-val" class="text-base font-bold tabular-nums text-slate-900">฿0.00</p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <p id="sub-metric-2-label" class="text-[11px] font-semibold text-slate-500 mb-1">อัตราปิดขั้นต่ำ</p>
+                <p id="sub-metric-2-val" class="text-base font-bold tabular-nums text-slate-900">0.0 / 10</p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <p class="text-[11px] font-semibold text-slate-500 mb-1">ค่าธรรมเนียม + ตีกลับ</p>
+                <p id="res-fees-rts" class="text-base font-bold tabular-nums text-slate-900">฿0.00</p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <p class="text-[11px] font-semibold text-slate-500 mb-1">รายได้สุทธิหลังตีกลับ</p>
+                <p id="res-net-rev" class="text-base font-bold tabular-nums text-slate-900">฿0.00</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stacked Horizontal Breakdown Bar (100% of Selling Price) -->
+          <div class="card-elevated rounded-2xl p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="text-sm font-bold text-slate-900">โครงสร้างราคาขาย 100% (1 ชิ้นเงินหายไปไหนบ้าง?)</h3>
+              <span id="bar-total-label" class="text-xs font-semibold text-slate-500 tabular-nums">ราคาขาย ฿129</span>
+            </div>
+
+            <!-- Bar -->
+            <div class="w-full h-8 rounded-xl overflow-hidden flex bg-slate-100 border border-slate-200">
+              <div id="seg-cost" class="h-full bg-slate-700 transition-all duration-300" title="ต้นทุนสินค้า"></div>
+              <div id="seg-pack" class="h-full bg-slate-400 transition-all duration-300" title="ค่าแพ็ก/ค่าส่ง"></div>
+              <div id="seg-fees" class="h-full bg-amber-500 transition-all duration-300" title="ค่าธรรมเนียม/ตีกลับ"></div>
+              <div id="seg-ad" class="h-full bg-indigo-500 transition-all duration-300" title="ค่าแอด"></div>
+              <div id="seg-profit" class="h-full bg-emerald-500 transition-all duration-300" title="กำไรสุทธิ"></div>
+            </div>
+            <p id="loss-overflow-note" class="hidden mt-2 text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-1.5"></p>
+
+            <!-- Legend -->
+            <div class="mt-4 grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-sm bg-slate-700 shrink-0"></span>
+                <div>
+                  <p class="text-slate-500 leading-tight">ต้นทุนสินค้า</p>
+                  <p id="leg-cost" class="font-bold text-slate-900 tabular-nums">฿0 (0%)</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-sm bg-slate-400 shrink-0"></span>
+                <div>
+                  <p class="text-slate-500 leading-tight">แพ็ก/ช่วยส่ง</p>
+                  <p id="leg-pack" class="font-bold text-slate-900 tabular-nums">฿0 (0%)</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-sm bg-amber-500 shrink-0"></span>
+                <div>
+                  <p class="text-slate-500 leading-tight">ค่าธรรมเนียม/RTS</p>
+                  <p id="leg-fees" class="font-bold text-slate-900 tabular-nums">฿0 (0%)</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-sm bg-indigo-500 shrink-0"></span>
+                <div>
+                  <p class="text-slate-500 leading-tight">ค่าแอดจริง</p>
+                  <p id="leg-ad" class="font-bold text-slate-900 tabular-nums">฿0 (0%)</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="leg-profit-dot" class="w-3 h-3 rounded-sm bg-emerald-500 shrink-0"></span>
+                <div>
+                  <p id="leg-profit-label" class="text-slate-500 leading-tight">กำไรสุทธิ</p>
+                  <p id="leg-profit" class="font-bold text-emerald-600 tabular-nums">฿0 (0%)</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p class="text-xs text-slate-500 text-right">
+            * ยังไม่รวมภาษีเงินได้บุคคลธรรมดา/นิติบุคคล และ VAT — ดูรายละเอียดสูตรได้ในแท็บคู่มือใช้งานเร็ว
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: BUNDLE SIMULATOR ==================== -->
+    <section id="tab-bundle" class="hidden space-y-6">
+      <!-- Top Controls Card -->
+      <div class="card-elevated rounded-2xl p-5 flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">จัดโปรเซ็ตคุ้มกำไร (Bundle Simulator)</h2>
+          <p class="text-sm text-slate-500 mt-0.5">
+            หัวใจของการชนะค่าแอดแพง: <strong class="text-slate-700">ค่าแอด + ค่าแพ็ก + ค่าส่ง ถูกจ่ายเพียงครั้งเดียวต่อออเดอร์</strong> แต่ได้ยอดขายเพิ่มจากจำนวนชิ้นที่มากขึ้น
+          </p>
+        </div>
+        <div class="flex flex-wrap items-end gap-3 shrink-0">
+          <div>
+            <label for="inp-target-margin" class="block text-xs font-semibold text-slate-600 mb-1">มาร์จิ้นเป้าหมายขั้นต่ำ (%)</label>
+            <input id="inp-target-margin" type="number" min="5" max="70" step="1" value="25" class="w-28 px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold tabular-nums outline-none focus:border-indigo-500" />
+          </div>
+          <button id="auto-bundle-btn" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+            </svg>
+            คำนวณราคาโปรแนะนำอัตโนมัติ
+          </button>
+        </div>
+      </div>
+
+      <!-- Editable Bundle Prices Bar -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="card-elevated rounded-2xl p-4">
+          <p class="text-xs font-semibold text-slate-500 mb-1">เซ็ต 1: ขายแยก 1 ชิ้น</p>
+          <p id="bundle-p1-display" class="text-xl font-bold text-slate-900 tabular-nums">฿129</p>
+          <p class="text-[11px] text-slate-400 mt-1">ดึงราคาจากแท็บคำนวณอัตโนมัติ</p>
+        </div>
+        <div class="card-elevated rounded-2xl p-4">
+          <label for="bundle-p2" class="block text-xs font-semibold text-indigo-700 mb-1">เซ็ต 2: โปร 2 ชิ้น (บาท)</label>
+          <input id="bundle-p2" type="number" min="0" step="5" value="220" class="w-full px-3 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50/40 text-lg font-bold text-indigo-900 tabular-nums outline-none focus:border-indigo-500" />
+          <p id="bundle-p2-hint" class="text-[11px] text-slate-500 mt-1 tabular-nums">ตกชิ้นละ ฿110</p>
+        </div>
+        <div class="card-elevated rounded-2xl p-4">
+          <label for="bundle-p3" class="block text-xs font-semibold text-emerald-700 mb-1">เซ็ต 3: โปร 3 ชิ้น (บาท)</label>
+          <input id="bundle-p3" type="number" min="0" step="5" value="290" class="w-full px-3 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50/40 text-lg font-bold text-emerald-900 tabular-nums outline-none focus:border-emerald-500" />
+          <p id="bundle-p3-hint" class="text-[11px] text-slate-500 mt-1 tabular-nums">ตกชิ้นละ ฿96.67</p>
+        </div>
+        <div class="card-elevated rounded-2xl p-4">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <label for="bundle-p4" class="text-xs font-semibold text-slate-700">เซ็ตกำหนดเอง</label>
+            <div class="flex items-center gap-1">
+              <input id="bundle-q4" type="number" min="2" max="50" step="1" value="4" class="w-12 px-1.5 py-0.5 rounded-md border border-slate-200 text-xs font-bold text-center tabular-nums" />
+              <span class="text-[11px] text-slate-500">ชิ้น</span>
+            </div>
+          </div>
+          <input id="bundle-p4" type="number" min="0" step="5" value="380" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-lg font-bold text-slate-900 tabular-nums outline-none focus:border-indigo-500" />
+          <p id="bundle-p4-hint" class="text-[11px] text-slate-500 mt-1 tabular-nums">ตกชิ้นละ ฿95</p>
+        </div>
+      </div>
+
+      <!-- Comparison Table -->
+      <div class="card-elevated rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600">
+              <tr>
+                <th class="px-4 py-3.5 whitespace-nowrap">แพ็กเกจ / เซ็ต</th>
+                <th class="px-4 py-3.5 text-right whitespace-nowrap">ราคาขายรวม</th>
+                <th class="px-4 py-3.5 text-right whitespace-nowrap">ราคาตก/ชิ้น</th>
+                <th class="px-4 py-3.5 text-right whitespace-nowrap">กำไรสุทธิ/ออเดอร์</th>
+                <th class="px-4 py-3.5 text-right whitespace-nowrap">กำไร/ชิ้น</th>
+                <th class="px-4 py-3.5 text-right whitespace-nowrap">Net Margin</th>
+                <th class="px-4 py-3.5 text-right whitespace-nowrap">เทียบขาย 1 ชิ้น</th>
+                <th class="px-4 py-3.5 text-right whitespace-nowrap">ราคาห้ามต่ำกว่า*</th>
+                <th class="px-4 py-3.5 text-right whitespace-nowrap">บิล/วัน (ตามเป้า)</th>
+                <th class="px-4 py-3.5 text-right whitespace-nowrap">วันสู่กำไร 1 ล้าน**</th>
+              </tr>
+            </thead>
+            <tbody id="bundle-table-body" class="divide-y divide-slate-100 tabular-nums"></tbody>
+          </table>
+        </div>
+        <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 text-xs text-slate-500 space-y-0.5">
+          <p>* ราคาห้ามต่ำกว่า = ราคาขายเซ็ตต่ำสุดที่จะยังคงรักษา Net Margin ตามเป้าหมายที่คุณระบุไว้ด้านบน</p>
+          <p>** คำนวณจากจำนวนบิลต่อวันตามเป้ากำไรรายเดือนที่คุณตั้งไว้ในแท็บคำนวณ (ก่อนหักภาษี)</p>
+        </div>
+      </div>
+
+      <!-- Visual Profit Comparison Bars -->
+      <div class="card-elevated rounded-2xl p-5">
+        <h3 class="text-sm font-bold text-slate-900 mb-4">เปรียบเทียบกำไรสุทธิต่อ 1 ออเดอร์ (จ่ายค่าแอดครั้งเดียวเหมือนกัน)</h3>
+        <div id="bundle-bars" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: SAVED LIBRARY ==================== -->
+    <section id="tab-library" class="hidden space-y-5">
+      <div class="card-elevated rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">คลังสินค้าที่บันทึกไว้เปรียบเทียบ</h2>
+          <p class="text-sm text-slate-500">จัดอันดับสินค้าจาก <strong class="text-slate-700">กำไรสุทธิต่อออเดอร์</strong> และบันทึกเก็บไว้ในเครื่องอัตโนมัติ</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="copy-report-btn" type="button" class="px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            คัดลอกสรุปส่งไลน์/ทีมงาน
+          </button>
+          <button id="export-csv-btn" type="button" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            ส่งออกไฟล์ CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="card-elevated rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600">
+              <tr>
+                <th class="px-4 py-3.5">#</th>
+                <th class="px-4 py-3.5 whitespace-nowrap">ชื่อสินค้า</th>
+                <th class="px-4 py-3.5 whitespace-nowrap">ช่องทาง</th>
+                <th class="px-4 py-3.5 text-right whitespace-nowrap">ราคาขาย</th>
+                <th class="px-4 py-3.5 text-right whitespace-nowrap">ทุนสินค้า</th>
+                <th class="px-4 py-3.5 text-right whitespace-nowrap">ค่าแอด/บิล</th>
+                <th class="px-4 py-3.5 text-right whitespace-nowrap">กำไรสุทธิ/บิล</th>
+                <th class="px-4 py-3.5 text-right whitespace-nowrap">Net Margin</th>
+                <th class="px-4 py-3.5 text-right whitespace-nowrap">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="library-table-body" class="divide-y divide-slate-100 tabular-nums"></tbody>
+          </table>
+        </div>
+        <div id="library-empty" class="hidden py-12 px-6 text-center">
+          <p class="text-sm font-semibold text-slate-600">ยังไม่มีสินค้าที่บันทึกไว้</p>
+          <p class="text-xs text-slate-400 mt-1">กลับไปที่แท็บคำนวณแล้วกด “บันทึกสินค้านี้ลงคลัง” เพื่อเปรียบเทียบได้ทันที</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: QUICK GUIDE ==================== -->
+    <section id="tab-guide" class="hidden space-y-6">
+      <div class="card-elevated rounded-2xl p-6 space-y-4">
+        <h2 class="text-lg font-bold text-slate-900">คู่มือใช้งานเร็ว &amp; สูตรคำนวณที่แม่ค้าควรรู้</h2>
+        <p class="text-sm text-slate-600 leading-relaxed">
+          เครื่องมือนี้ออกแบบมาเพื่อให้เห็น <strong class="text-slate-900">“กำไรจริงที่เหลือติดบัญชี”</strong> หลังหักต้นทุนแฝงที่มักถูกลืม ทั้งค่าแพ็ก ค่าส่งที่ร้านช่วยออก ค่าธรรมเนียม เปอร์เซ็นต์ตีกลับ และค่าแอดจริงที่ผูกกับอัตราปิดการขาย
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <h3 class="text-sm font-bold text-indigo-700">1. ค่าแอดจริงต่อออเดอร์ (CPA) vs ค่าแอดต่อแชต</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              ในโหมดแชต หากค่าแอดต่อแชต = 25 บาท และปิดได้ 2 ออเดอร์จากทุก 10 แชต (20%) คุณไม่ได้จ่ายค่าแอดแค่ 25 บาทต่อออเดอร์ แต่จ่ายจริงคือ <strong class="text-slate-900">25 ÷ 0.2 = 125 บาท/ออเดอร์</strong>
+            </p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <h3 class="text-sm font-bold text-emerald-700">2. Max CPA (จุดคุ้มทุนค่าแอดสูงสุด)</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              คือตัวเลขค่าแอดต่อ 1 ออเดอร์สูงสุดที่คุณยอมจ่ายได้ก่อนกำไรจะกลายเป็น 0 บาท หากตัวเลขค่าแอดจริงเกิน Max CPA แปลว่า <strong class="text-slate-900">ยิ่งอัดแอดยิ่งขาดทุน</strong>
+            </p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <h3 class="text-sm font-bold text-amber-700">3. ต้นทุนตีกลับ / RTS Buffer</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              เมื่อลูกค้าตีกลับ ร้านไม่ได้รับเงินขาย แถมมักเสียค่าส่งไป-กลับจริง (ค่าเริ่มต้นตั้งไว้ 35 บาท/บิลที่ตีกลับ) ระบบจึงหักสัดส่วนรายได้ที่หายไปและเฉลี่ยความสูญเสียนี้ลงในทุกออเดอร์ให้แล้ว
+            </p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <h3 class="text-sm font-bold text-slate-900">4. พลังของการจัดโปรเซ็ต (Bundle Leverage)</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              ขายแยก 1 ชิ้นมักกำไรบางเพราะค่าแอดกับค่าแพ็กกินหมด แต่ถ้าปิดโปร 2 หรือ 3 ชิ้นในแชตเดียวกัน <strong class="text-slate-900">ต้นทุนแอดและค่ากล่องต่อชิ้นจะลดลง 2–3 เท่าทันที</strong> ทำให้ร้านยอมจ่ายค่าแอดแพงขึ้นชนะคู่แข่งได้
+            </p>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+          <strong>ข้อควรทราบด้านภาษีและข้อมูล:</strong> ตัวเลขกำไรสุทธิในระบบนี้เป็นการประมาณการทางธุรกิจ <strong>ยังไม่รวมภาษีเงินได้บุคคลธรรมดา/นิติบุคคล และภาษีมูลค่าเพิ่ม (VAT)</strong> ซึ่งแตกต่างกันตามโครงสร้างร้านค้าและรายได้รวมทั้งปี แนะนำให้กันสำรองภาษีเพิ่มเติมจากกำไรสุทธิที่คำนวณได้
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>Profit Studio Offline v1.0 — เครื่องมือคำนวณกำไรแอดและจัดโปรเซ็ตสำหรับแม่ค้าออนไลน์</span>
+      <span>ข้อมูลทั้งหมดถูกจัดเก็บเฉพาะในเบราว์เซอร์ของคุณ (localStorage)</span>
+    </div>
+  </footer>
+
+  <!-- Application Logic -->
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY_STATE = 'profit_studio_offline_state_v1';
+      const STORAGE_KEY_LIBRARY = 'profit_studio_offline_library_v1';
+
+      // Default calculator state
+      function getDefaultState() {
+        return {
+          channel: 'chat', // 'chat' | 'platform'
+          activeTab: 'calculator',
+          name: 'เสื้อแฟชั่นเกาหลี (ตัวอย่าง)',
+          cost: 55,
+          pack: 10,
+          ship: 0,
+          price: 129,
+          rtsLoss: 35,
+          goal: 50000,
+          // Chat mode
+          cpc: 25,
+          closeRate: 2, // out of 10 chats
+          codFeePct: 0,
+          chatRtsPct: 3,
+          // Platform mode
+          platFeePct: 12,
+          affFeePct: 10,
+          platAdPct: 15,
+          platRtsPct: 5,
+          // Bundle
+          targetMarginPct: 25,
+          bundleP2: 220,
+          bundleP3: 290,
+          bundleQ4: 4,
+          bundleP4: 380,
+        };
+      }
+
+      // Preloaded sample SKUs
+      function getSampleLibrary() {
+        return [
+          {
+            id: 'sample-1',
+            channel: 'chat',
+            name: 'เสื้อแฟชั่นเกาหลี (ตัวอย่าง)',
+            cost: 55,
+            pack: 10,
+            ship: 0,
+            price: 129,
+            rtsLoss: 35,
+            goal: 50000,
+            cpc: 25,
+            closeRate: 2.5,
+            codFeePct: 0,
+            chatRtsPct: 3,
+            platFeePct: 12,
+            affFeePct: 10,
+            platAdPct: 15,
+            platRtsPct: 5,
+            savedAt: Date.now() - 86400000,
+          },
+          {
+            id: 'sample-2',
+            channel: 'platform',
+            name: 'กางเกงขากว้างเอวสูง (ตัวอย่าง)',
+            cost: 95,
+            pack: 12,
+            ship: 0,
+            price: 299,
+            rtsLoss: 35,
+            goal: 50000,
+            cpc: 25,
+            closeRate: 2,
+            codFeePct: 0,
+            chatRtsPct: 3,
+            platFeePct: 12,
+            affFeePct: 10,
+            platAdPct: 15,
+            platRtsPct: 5,
+            savedAt: Date.now(),
+          },
+        ];
+      }
+
+      // Safe number helper
+      function num(val, fallback = 0) {
+        const n = parseFloat(val);
+        return Number.isFinite(n) ? n : fallback;
+      }
+
+      // Format THB
+      function fmtTHB(value, decimals = 2) {
+        const n = Number.isFinite(value) ? value : 0;
+        const sign = n < 0 ? '-' : '';
+        return (
+          sign +
+          '฿' +
+          Math.abs(n).toLocaleString('th-TH', {
+            minimumFractionDigits: decimals,
+            maximumFractionDigits: decimals,
+          })
+        );
+      }
+
+      function fmtTHBSmart(value) {
+        const n = Number.isFinite(value) ? value : 0;
+        const isWhole = Math.abs(n - Math.round(n)) < 0.005;
+        return fmtTHB(n, isWhole ? 0 : 2);
+      }
+
+      // Toast helper
+      let toastTimer = null;
+      function showToast(message) {
+        const toast = document.getElementById('toast');
+        const text = document.getElementById('toast-text');
+        text.textContent = message;
+        toast.classList.remove('opacity-0', 'translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('opacity-100', 'translate-y-0');
+          toast.classList.add('opacity-0', 'translate-y-2');
+        }, 2500);
+      }
+
+      // Load / Save localStorage safely
+      let state = loadState();
+      let library = loadLibrary();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_STATE);
+          if (raw) {
+            return Object.assign(getDefaultState(), JSON.parse(raw));
+          }
+        } catch (e) {
+          // ignore storage errors
+        }
+        return getDefaultState();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(state));
+        } catch (e) {
+          // ignore
+        }
+      }
+
+      function loadLibrary() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_LIBRARY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (e) {
+          // ignore
+        }
+        const samples = getSampleLibrary();
+        saveLibraryData(samples);
+        return samples;
+      }
+
+      function saveLibraryData(list) {
+        try {
+          localStorage.setItem(STORAGE_KEY_LIBRARY, JSON.stringify(list));
+        } catch (e) {
+          // ignore
+        }
+      }
+
+      // Core calculation engine (works for 1 unit or bundle of `qty` units)
+      function calculateMetrics(cfg, overridePrice = null, overrideQty = 1) {
+        const price = Math.max(0, overridePrice !== null ? num(overridePrice) : num(cfg.price));
+        const qty = Math.max(1, num(overrideQty, 1));
+        const unitCostTotal = Math.max(0, num(cfg.cost)) * qty;
+        const packAndShip = Math.max(0, num(cfg.pack)) + Math.max(0, num(cfg.ship));
+        const rtsLossPerReturn = Math.max(0, num(cfg.rtsLoss));
+        const goal = Math.max(0, num(cfg.goal));
+
+        let adCost = 0;
+        let feePct = 0;
+        let rtsPct = 0;
+
+        if (cfg.channel === 'chat') {
+          const closeRate = Math.min(10, Math.max(0.1, num(cfg.closeRate, 0.1)));
+          const cpc = Math.max(0, num(cfg.cpc));
+          adCost = cpc / (closeRate / 10);
+          feePct = Math.min(99, Math.max(0, num(cfg.codFeePct))) / 100;
+          rtsPct = Math.min(95, Math.max(0, num(cfg.chatRtsPct))) / 100;
+        } else {
+          feePct =
+            (Math.min(99, Math.max(0, num(cfg.platFeePct))) +
+              Math.min(99, Math.max(0, num(cfg.affFeePct)))) /
+            100;
+          const platAdPct = Math.min(100, Math.max(0, num(cfg.platAdPct))) / 100;
+          adCost = price * platAdPct;
+          rtsPct = Math.min(95, Math.max(0, num(cfg.platRtsPct))) / 100;
+        }
+
+        // Expected revenue after RTS (orders delivered successfully)
+        const netRevAfterRts = price * (1 - rtsPct);
+        // Variable fee charged on delivered orders + direct RTS loss
+        const feeAmount = price * (1 - rtsPct) * feePct;
+        const rtsRevenueLoss = price * rtsPct;
+        const rtsShippingLoss = rtsPct * rtsLossPerReturn;
+        const feesAndRtsTotal = feeAmount + rtsRevenueLoss + rtsShippingLoss;
+
+        // Profit before ad spend (used for Max CPA)
+        const profitBeforeAd = netRevAfterRts - feeAmount - rtsShippingLoss - unitCostTotal - packAndShip;
+        const maxCpa = profitBeforeAd; // Max ad spend per order before hitting 0 profit
+        const netProfit = profitBeforeAd - adCost;
+        const netMarginPct = price > 0 ? (netProfit / price) * 100 : 0;
+
+        // Chat-specific break-even metrics
+        const closeRateDecimal = Math.min(1, Math.max(0.01, num(cfg.closeRate, 2) / 10));
+        const maxCostPerChat = maxCpa * closeRateDecimal;
+        const cpcNow = Math.max(0, num(cfg.cpc));
+        const breakEvenCloseRatePer10 =
+          maxCpa > 0 && cpcNow > 0 ? (cpcNow / maxCpa) * 10 : cpcNow === 0 ? 0 : Infinity;
+
+        // Goal calculations
+        const ordersPerMonth = netProfit > 0 && goal > 0 ? Math.ceil(goal / netProfit) : 0;
+        const ordersPerDay = ordersPerMonth > 0 ? Math.ceil(ordersPerMonth / 30) : 0;
+        const monthlyAdBudget = ordersPerMonth * adCost;
+        const daysToMillion = netProfit > 0 && ordersPerDay > 0 ? Math.ceil(1000000 / (netProfit * ordersPerDay)) : Infinity;
+
+        return {
+          price,
+          qty,
+          unitCostTotal,
+          packAndShip,
+          feeAmount,
+          rtsRevenueLoss,
+          rtsShippingLoss,
+          feesAndRtsTotal,
+          netRevAfterRts,
+          adCost,
+          maxCpa,
+          netProfit,
+          netMarginPct,
+          maxCostPerChat,
+          breakEvenCloseRatePer10,
+          ordersPerMonth,
+          ordersPerDay,
+          monthlyAdBudget,
+          daysToMillion,
+          rtsPct,
+          feePct,
+        };
+      }
+
+      // Compute minimum bundle price to reach target margin %
+      function computeMinBundlePrice(cfg, qty, targetMarginPct) {
+        const m = Math.min(0.85, Math.max(0, num(targetMarginPct) / 100));
+        const unitCostTotal = Math.max(0, num(cfg.cost)) * qty;
+        const packAndShip = Math.max(0, num(cfg.pack)) + Math.max(0, num(cfg.ship));
+        const rtsLossPerReturn = Math.max(0, num(cfg.rtsLoss));
+
+        if (cfg.channel === 'chat') {
+          const closeRate = Math.min(10, Math.max(0.1, num(cfg.closeRate, 0.1)));
+          const adCost = Math.max(0, num(cfg.cpc)) / (closeRate / 10);
+          const feePct = Math.min(0.99, Math.max(0, num(cfg.codFeePct) / 100));
+          const rtsPct = Math.min(0.95, Math.max(0, num(cfg.chatRtsPct) / 100));
+          const fixed = unitCostTotal + packAndShip + adCost + rtsPct * rtsLossPerReturn;
+          const denom = (1 - rtsPct) * (1 - feePct) - m;
+          if (denom <= 0.01) return null;
+          return Math.ceil(fixed / denom);
+        } else {
+          const feePct =
+            (Math.min(99, Math.max(0, num(cfg.platFeePct))) +
+              Math.min(99, Math.max(0, num(cfg.affFeePct)))) /
+            100;
+          const adPct = Math.min(100, Math.max(0, num(cfg.platAdPct))) / 100;
+          const rtsPct = Math.min(95, Math.max(0, num(cfg.platRtsPct))) / 100;
+          const fixed = unitCostTotal + packAndShip + rtsPct * rtsLossPerReturn;
+          const denom = (1 - rtsPct) * (1 - feePct) - adPct - m;
+          if (denom <= 0.01) return null;
+          return Math.ceil(fixed / denom);
+        }
+      }
+
+      // Sync UI inputs from `state`
+      function syncInputsFromState() {
+        document.getElementById('inp-name').value = state.name;
+        document.getElementById('inp-cost').value = state.cost;
+        document.getElementById('inp-pack').value = state.pack;
+        document.getElementById('inp-ship').value = state.ship;
+        document.getElementById('inp-price').value = state.price;
+        document.getElementById('inp-rts-loss').value = state.rtsLoss;
+        document.getElementById('inp-goal').value = state.goal;
+
+        document.getElementById('inp-cpc').value = state.cpc;
+        document.getElementById('inp-close-rate').value = state.closeRate;
+        document.getElementById('inp-close-slider').value = Math.min(10, Math.max(0.5, state.closeRate));
+        document.getElementById('inp-cod-fee').value = state.codFeePct;
+        document.getElementById('inp-chat-rts').value = state.chatRtsPct;
+
+        document.getElementById('inp-plat-fee').value = state.platFeePct;
+        document.getElementById('inp-aff-fee').value = state.affFeePct;
+        document.getElementById('inp-plat-ad-pct').value = state.platAdPct;
+        document.getElementById('inp-plat-rts').value = state.platRtsPct;
+
+        document.getElementById('inp-target-margin').value = state.targetMarginPct;
+        document.getElementById('bundle-p2').value = state.bundleP2;
+        document.getElementById('bundle-p3').value = state.bundleP3;
+        document.getElementById('bundle-q4').value = state.bundleQ4;
+        document.getElementById('bundle-p4').value = state.bundleP4;
+
+        updateChannelUI();
+        updateTabUI();
+      }
+
+      function updateChannelUI() {
+        const chatBtn = document.getElementById('mode-chat-btn');
+        const platBtn = document.getElementById('mode-platform-btn');
+        const chatPanel = document.getElementById('panel-chat-inputs');
+        const platPanel = document.getElementById('panel-platform-inputs');
+        const pill = document.getElementById('active-channel-pill');
+
+        if (state.channel === 'chat') {
+          chatBtn.className = 'flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-indigo-700 shadow-sm';
+          platBtn.className = 'flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900';
+          chatPanel.classList.remove('hidden');
+          platPanel.classList.add('hidden');
+          pill.textContent = 'ยิงแอดแชต (FB/LINE)';
+        } else {
+          platBtn.className = 'flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-indigo-700 shadow-sm';
+          chatBtn.className = 'flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900';
+          platPanel.classList.remove('hidden');
+          chatPanel.classList.add('hidden');
+          pill.textContent = 'แพลตฟอร์ม (TikTok/Shopee)';
+        }
+      }
+
+      function updateTabUI() {
+        const tabs = ['calculator', 'bundle', 'library', 'guide'];
+        tabs.forEach((t) => {
+          const sec = document.getElementById('tab-' + t);
+          if (t === state.activeTab) {
+            sec.classList.remove('hidden');
+          } else {
+            sec.classList.add('hidden');
+          }
+        });
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          if (btn.dataset.tab === state.activeTab) {
+            btn.className = 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-1.5 bg-indigo-600 text-white shadow-sm';
+          } else {
+            btn.className = 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5 bg-slate-100 text-slate-600 hover:bg-slate-200';
+          }
+        });
+      }
+
+      // Render Calculator Results
+      function renderCalculator() {
+        const m = calculateMetrics(state);
+
+        // Close rate label
+        const closePct = (Math.min(10, Math.max(0.5, num(state.closeRate))) * 10).toFixed(0);
+        document.getElementById('close-rate-label').textContent = `ปิดได้ ${state.closeRate} / 10 แชต (${closePct}%)`;
+
+        // Platform ROAS hint
+        const adPct = num(state.platAdPct);
+        const roasText = adPct > 0 ? (100 / adPct).toFixed(2) + 'x' : '∞';
+        document.getElementById('plat-roas-hint').textContent = `เทียบเท่า ROAS เป้าหมายประมาณ ${roasText} (ยิ่ง % แอดต่ำ ยิ่ง ROAS สูง)`;
+
+        // Primary KPIs
+        const profitEl = document.getElementById('res-profit');
+        profitEl.textContent = fmtTHB(m.netProfit, 2);
+        profitEl.className =
+          'text-2xl font-bold tabular-nums ' +
+          (m.netProfit < 0 ? 'text-rose-600' : m.netMarginPct < 15 ? 'text-amber-600' : 'text-emerald-600');
+
+        document.getElementById('res-margin').textContent = `Net Margin ${m.netMarginPct.toFixed(1)}%`;
+        document.getElementById('res-cpa').textContent = fmtTHB(m.adCost, 2);
+        document.getElementById('res-max-cpa').textContent = `คุ้มทุนสูงสุด (Max CPA): ${fmtTHBSmart(m.maxCpa)}`;
+
+        if (m.netProfit > 0) {
+          document.getElementById('res-orders-day').textContent = `${m.ordersPerDay.toLocaleString('th-TH')} บิล/วัน`;
+          document.getElementById('res-budget-month').textContent = `งบแอด/เดือน ≈ ${fmtTHBSmart(m.monthlyAdBudget)}`;
+        } else {
+          document.getElementById('res-orders-day').textContent = 'ยังแตะเป้าไม่ได้';
+          document.getElementById('res-budget-month').textContent = 'ขาดทุนต่อออเดอร์';
+        }
+
+        // Secondary Break-Even Metrics
+        const sm1Label = document.getElementById('sub-metric-1-label');
+        const sm1Val = document.getElementById('sub-metric-1-val');
+        const sm2Label = document.getElementById('sub-metric-2-label');
+        const sm2Val = document.getElementById('sub-metric-2-val');
+
+        if (state.channel === 'chat') {
+          sm1Label.textContent = 'ค่าแอด/แชตสูงสุด';
+          sm1Val.textContent = m.maxCostPerChat > 0 ? fmtTHB(m.maxCostPerChat, 2) : '฿0.00';
+          sm2Label.textContent = 'ปิดขั้นต่ำไม่ขาดทุน';
+          if (m.breakEvenCloseRatePer10 === Infinity) {
+            sm2Val.textContent = 'ปิดไม่ได้เลย';
+          } else if (m.breakEvenCloseRatePer10 > 10) {
+            sm2Val.textContent = `>${m.breakEvenCloseRatePer10.toFixed(1)}/10 (เกิน100%)`;
+          } else {
+            sm2Val.textContent = `${m.breakEvenCloseRatePer10.toFixed(1)} / 10`;
+          }
+        } else {
+          const breakEvenAdPct = m.price > 0 ? (m.maxCpa / m.price) * 100 : 0;
+          sm1Label.textContent = 'งบแอดสูงสุดต่อยอดขาย';
+          sm1Val.textContent = breakEvenAdPct > 0 ? `${breakEvenAdPct.toFixed(1)}%` : '0.0%';
+          sm2Label.textContent = 'ROAS จุดคุ้มทุน';
+          sm2Val.textContent = breakEvenAdPct > 0 ? `${(100 / breakEvenAdPct).toFixed(2)}x` : '—';
+        }
+
+        document.getElementById('res-fees-rts').textContent = fmtTHB(m.feesAndRtsTotal, 2);
+        document.getElementById('res-net-rev').textContent = fmtTHB(m.netRevAfterRts, 2);
+
+        // Verdict Banner
+        const banner = document.getElementById('verdict-banner');
+        const icon = document.getElementById('verdict-icon');
+        const badge = document.getElementById('verdict-badge');
+        const title = document.getElementById('verdict-title');
+        const actions = document.getElementById('verdict-actions');
+
+        const recs = [];
+        if (m.netProfit < 0) {
+          banner.className = 'rounded-2xl p-5 border bg-rose-50/80 border-rose-200 transition-colors';
+          icon.className = 'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5 bg-rose-600 text-white';
+          icon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>`;
+          badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-600 text-white';
+          badge.textContent = 'ขาดทุน — ควรหยุดแอด';
+          title.textContent = `ขาย 1 ชิ้นตอนนี้ขาดทุนจริง ${fmtTHB(Math.abs(m.netProfit), 2)}/ออเดอร์`;
+
+          recs.push(`ต้องลดค่าแอดต่อออเดอร์ลงให้ต่ำกว่า ${fmtTHBSmart(Math.max(0, m.maxCpa))} หรือปรับราคาขายปลีกขึ้น`);
+          if (state.channel === 'chat') {
+            const targetPrice2 = computeMinBundlePrice(state, 2, 20);
+            recs.push(
+              targetPrice2
+                ? `ลองเปลี่ยนไปขายโปร 2 ชิ้น ราคาประมาณ ${fmtTHBSmart(targetPrice2)} ขึ้นไป เพื่อดึงให้ค่าแอดถูกเฉลี่ยลงครึ่งหนึ่ง`
+                : 'ต้นทุนและค่าแอดต่อแชตสูงเกินไป ควรแก้สคริปต์ปิดแชตให้ปิดได้อย่างน้อย 3–4/10 แชต'
+            );
+          } else {
+            recs.push(`ลดสัดส่วนค่าแอดหรือค่าคอมนายหน้าให้รวมกันลดลงอย่างน้อย ${Math.abs(m.netMarginPct).toFixed(1)}%`);
+          }
+          recs.push('ตรวจสอบอัตราตีกลับและค่าแพ็กเกจแฝงว่ามีจุดไหนตัดลดได้ทันที');
+        } else if (m.netMarginPct < 15) {
+          banner.className = 'rounded-2xl p-5 border bg-amber-50/80 border-amber-200 transition-colors';
+          icon.className = 'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5 bg-amber-500 text-white';
+          icon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>`;
+          badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500 text-white';
+          badge.textContent = 'กำไรบาง — ระวังค่าแอดสวิง';
+          title.textContent = `เหลือกำไร ${fmtTHB(m.netProfit, 2)}/ออเดอร์ (${m.netMarginPct.toFixed(1)}%) — เสี่ยงเข้าเนื้อเมื่อแอดแพงขึ้น`;
+
+          const recP2 = computeMinBundlePrice(state, 2, 25);
+          recs.push(
+            recP2
+              ? `แนะนำใช้ “แท็บจัดโปรเซ็ต” ดันบิลเฉลี่ยเป็น 2 ชิ้น (${fmtTHBSmart(recP2)}) เพื่อให้กำไรต่อออเดอร์หนาขึ้นทันตา`
+              : 'ควรเพิ่มราคาขายหรือเพิ่มของเซ็ตเพื่อขยายส่วนต่างกำไร'
+          );
+          if (state.channel === 'chat') {
+            recs.push(`ห้ามให้ค่าแอดต่อแชตเกิน ${fmtTHB(m.maxCostPerChat, 2)} หากเกินให้รีบเปลี่ยนครีเอทีฟ/คลิปใหม่`);
+          } else {
+            recs.push('คุมค่าแอดไม่ให้เกินจุดคุ้มทุน และเน้นทำคลิปออร์แกนิกช่วยดึงค่าเฉลี่ยลง');
+          }
+          recs.push(`เผื่อเงินสำรองไว้สำหรับภาษีเพิ่มเติมจากกำไร ${fmtTHB(m.netProfit, 2)}/บิล`);
+        } else {
+          banner.className = 'rounded-2xl p-5 border bg-emerald-50/80 border-emerald-200 transition-colors';
+          icon.className = 'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5 bg-emerald-600 text-white';
+          icon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`;
+          badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-600 text-white';
+          badge.textContent = 'สุขภาพแอดดี — อัดงบต่อได้';
+          title.textContent = `กำไรสุทธิ ${fmtTHB(m.netProfit, 2)}/ออเดอร์ (${m.netMarginPct.toFixed(1)}%) พร้อมขยายสเกล`;
+
+          recs.push(`สามารถทยอยเพิ่มงบแอดเพื่อไปให้ถึง ${m.ordersPerDay.toLocaleString('th-TH')} บิล/วัน (เป้า ${fmtTHBSmart(state.goal)}/เดือน)`);
+          recs.push(`จำตัวเลขเตือนภัยไว้: หากค่าแอดต่อออเดอร์ขยับใกล้ ${fmtTHBSmart(m.maxCpa)} ให้หยุดสเกลและเช็กคุณภาพลูกค้า`);
+          recs.push('ดันกำไรต่อบิลเพิ่มอีกขั้นด้วยการเสนอขายโปร 2–3 ชิ้นในแชตก่อนลูกค้าโอนเงิน');
+        }
+
+        actions.innerHTML = recs.map((r) => `<li>${r}</li>`).join('');
+
+        // Stacked Horizontal Breakdown Bar
+        const base = Math.max(0.01, m.price);
+        document.getElementById('bar-total-label').textContent = `ราคาขาย ${fmtTHBSmart(m.price)}`;
+
+        const pCost = Math.max(0, m.unitCostTotal);
+        const pPack = Math.max(0, m.packAndShip);
+        const pFees = Math.max(0, m.feesAndRtsTotal);
+        const pAd = Math.max(0, m.adCost);
+        const pProfit = Math.max(0, m.netProfit);
+        const denom = Math.max(base, pCost + pPack + pFees + pAd + pProfit);
+
+        document.getElementById('seg-cost').style.width = `${(pCost / denom) * 100}%`;
+        document.getElementById('seg-pack').style.width = `${(pPack / denom) * 100}%`;
+        document.getElementById('seg-fees').style.width = `${(pFees / denom) * 100}%`;
+        document.getElementById('seg-ad').style.width = `${(pAd / denom) * 100}%`;
+        document.getElementById('seg-profit').style.width = `${(pProfit / denom) * 100}%`;
+
+        const overflowNote = document.getElementById('loss-overflow-note');
+        if (m.netProfit < 0) {
+          overflowNote.classList.remove('hidden');
+          overflowNote.textContent = `ต้นทุนรวม + ค่าแอด (${fmtTHB(pCost + pPack + pFees + pAd, 2)}) เกินกว่าราคาขายจริง (${fmtTHB(m.price, 2)}) อยู่ ${fmtTHB(Math.abs(m.netProfit), 2)}/ออเดอร์`;
+        } else {
+          overflowNote.classList.add('hidden');
+        }
+
+        const pct = (v) => `${m.price > 0 ? ((v / m.price) * 100).toFixed(1) : '0.0'}%`;
+        document.getElementById('leg-cost').textContent = `${fmtTHBSmart(pCost)} (${pct(pCost)})`;
+        document.getElementById('leg-pack').textContent = `${fmtTHBSmart(pPack)} (${pct(pPack)})`;
+        document.getElementById('leg-fees').textContent = `${fmtTHBSmart(pFees)} (${pct(pFees)})`;
+        document.getElementById('leg-ad').textContent = `${fmtTHBSmart(pAd)} (${pct(pAd)})`;
+
+        const legProfit = document.getElementById('leg-profit');
+        const legProfitDot = document.getElementById('leg-profit-dot');
+        const legProfitLabel = document.getElementById('leg-profit-label');
+        if (m.netProfit < 0) {
+          legProfitLabel.textContent = 'ขาดทุนสุทธิ';
+          legProfitDot.className = 'w-3 h-3 rounded-sm bg-rose-500 shrink-0';
+          legProfit.className = 'font-bold text-rose-600 tabular-nums';
+          legProfit.textContent = `${fmtTHBSmart(m.netProfit)} (${pct(m.netProfit)})`;
+        } else {
+          legProfitLabel.textContent = 'กำไรสุทธิ';
+          legProfitDot.className = 'w-3 h-3 rounded-sm bg-emerald-500 shrink-0';
+          legProfit.className = 'font-bold text-emerald-600 tabular-nums';
+          legProfit.textContent = `${fmtTHBSmart(m.netProfit)} (${pct(m.netProfit)})`;
+        }
+      }
+
+      // Render Bundle Simulator
+      function renderBundles() {
+        const p1 = Math.max(0, num(state.price));
+        const p2 = Math.max(0, num(state.bundleP2));
+        const p3 = Math.max(0, num(state.bundleP3));
+        const q4 = Math.max(2, Math.round(num(state.bundleQ4, 4)));
+        const p4 = Math.max(0, num(state.bundleP4));
+        const targetM = Math.max(0, num(state.targetMarginPct, 25));
+
+        document.getElementById('bundle-p1-display').textContent = fmtTHBSmart(p1);
+        document.getElementById('bundle-p2-hint').textContent = `ตกชิ้นละ ${fmtTHBSmart(p2 / 2)}`;
+        document.getElementById('bundle-p3-hint').textContent = `ตกชิ้นละ ${fmtTHBSmart(p3 / 3)}`;
+        document.getElementById('bundle-p4-hint').textContent = `ตกชิ้นละ ${fmtTHBSmart(p4 / q4)}`;
+
+        const tiers = [
+          { label: 'ขายแยก 1 ชิ้น', qty: 1, price: p1, badge: 'ฐานเทียบ' },
+          { label: 'โปร 2 ชิ้น', qty: 2, price: p2, badge: 'ยอดนิยม' },
+          { label: 'โปร 3 ชิ้น', qty: 3, price: p3, badge: 'คุ้มสุด' },
+          { label: `เซ็ตกำหนดเอง ${q4} ชิ้น`, qty: q4, price: p4, badge: 'Custom' },
+        ];
+
+        const baseMetrics = calculateMetrics(state, p1, 1);
+        const rows = tiers.map((t) => {
+          const m = calculateMetrics(state, t.price, t.qty);
+          const minPrice = computeMinBundlePrice(state, t.qty, targetM);
+          const diff = m.netProfit - baseMetrics.netProfit;
+          return Object.assign({}, t, { m, minPrice, diff });
+        });
+
+        const tbody = document.getElementById('bundle-table-body');
+        tbody.innerHTML = rows
+          .map((r) => {
+            const profitColor = r.m.netProfit < 0 ? 'text-rose-600' : r.m.netMarginPct < 15 ? 'text-amber-600' : 'text-emerald-600';
+            const diffText = r.qty === 1 ? '—' : (r.diff >= 0 ? `+${fmtTHBSmart(r.diff)}` : fmtTHBSmart(r.diff));
+            const diffColor = r.qty === 1 ? 'text-slate-400' : r.diff >= 0 ? 'text-emerald-600' : 'text-rose-600';
+            const daysText = r.m.daysToMillion === Infinity ? '—' : `${r.m.daysToMillion.toLocaleString('th-TH')} วัน`;
+            return `
+              <tr class="hover:bg-slate-50/70 transition">
+                <td class="px-4 py-3.5 font-semibold text-slate-900 whitespace-nowrap">
+                  ${r.label}
+                  <span class="ml-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${r.badge}</span>
+                </td>
+                <td class="px-4 py-3.5 text-right font-bold text-slate-900">${fmtTHBSmart(r.price)}</td>
+                <td class="px-4 py-3.5 text-right text-slate-600">${fmtTHBSmart(r.price / r.qty)}</td>
+                <td class="px-4 py-3.5 text-right font-bold ${profitColor}">${fmtTHB(r.m.netProfit, 2)}</td>
+                <td class="px-4 py-3.5 text-right text-slate-700">${fmtTHB(r.m.netProfit / r.qty, 2)}</td>
+                <td class="px-4 py-3.5 text-right font-semibold ${profitColor}">${r.m.netMarginPct.toFixed(1)}%</td>
+                <td class="px-4 py-3.5 text-right font-semibold ${diffColor}">${diffText}</td>
+                <td class="px-4 py-3.5 text-right font-semibold text-indigo-700">${r.minPrice !== null ? fmtTHBSmart(r.minPrice) : 'เกินจุดคุ้ม'}</td>
+                <td class="px-4 py-3.5 text-right text-slate-700">${r.m.netProfit > 0 ? r.m.ordersPerDay.toLocaleString('th-TH') + ' บิล' : '—'}</td>
+                <td class="px-4 py-3.5 text-right text-slate-700">${daysText}</td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        // Visual comparison bars
+        const maxAbs = Math.max(10, ...rows.map((r) => Math.abs(r.m.netProfit)));
+        const barsEl = document.getElementById('bundle-bars');
+        barsEl.innerHTML = rows
+          .map((r) => {
+            const widthPct = Math.min(100, (Math.abs(r.m.netProfit) / maxAbs) * 100);
+            const barBg = r.m.netProfit < 0 ? 'bg-rose-500' : r.m.netMarginPct < 15 ? 'bg-amber-500' : 'bg-emerald-500';
+            return `
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold text-slate-700">${r.label} (${fmtTHBSmart(r.price)})</span>
+                  <span class="font-bold tabular-nums ${r.m.netProfit < 0 ? 'text-rose-600' : 'text-emerald-700'}">
+                    ${fmtTHB(r.m.netProfit, 2)} / ออเดอร์ (${r.m.netMarginPct.toFixed(1)}%)
+                  </span>
+                </div>
+                <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full rounded-full ${barBg} transition-all duration-300" style="width:${widthPct}%"></div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      // Render Saved Library
+      function renderLibrary() {
+        document.getElementById('library-count-badge').textContent = library.length;
+        const tbody = document.getElementById('library-table-body');
+        const empty = document.getElementById('library-empty');
+
+        if (library.length === 0) {
+          tbody.innerHTML = '';
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+
+        // Compute metrics & sort descending by netProfit
+        const enriched = library
+          .map((item) => ({ item, m: calculateMetrics(item) }))
+          .sort((a, b) => b.m.netProfit - a.m.netProfit);
+
+        tbody.innerHTML = enriched
+          .map(({ item, m }, idx) => {
+            const pColor = m.netProfit < 0 ? 'text-rose-600' : m.netMarginPct < 15 ? 'text-amber-600' : 'text-emerald-600';
+            const channelBadge =
+              item.channel === 'chat'
+                ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700">แชต FB/LINE</span>'
+                : '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">TikTok/Shopee</span>';
+            return `
+              <tr class="hover:bg-slate-50/70 transition">
+                <td class="px-4 py-3.5 font-bold text-slate-400">${idx + 1}</td>
+                <td class="px-4 py-3.5 font-semibold text-slate-900 min-w-[160px]">${escapeHtml(item.name || 'ไม่ระบุชื่อ')}</td>
+                <td class="px-4 py-3.5 whitespace-nowrap">${channelBadge}</td>
+                <td class="px-4 py-3.5 text-right font-semibold text-slate-900">${fmtTHBSmart(item.price)}</td>
+                <td class="px-4 py-3.5 text-right text-slate-600">${fmtTHBSmart(item.cost)}</td>
+                <td class="px-4 py-3.5 text-right text-slate-700">${fmtTHB(m.adCost, 2)}</td>
+                <td class="px-4 py-3.5 text-right font-bold ${pColor}">${fmtTHB(m.netProfit, 2)}</td>
+                <td class="px-4 py-3.5 text-right font-semibold ${pColor}">${m.netMarginPct.toFixed(1)}%</td>
+                <td class="px-4 py-3.5 text-right whitespace-nowrap">
+                  <div class="inline-flex items-center gap-1.5">
+                    <button data-action="load" data-id="${item.id}" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">โหลด</button>
+                    <button data-action="dup" data-id="${item.id}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">คัดลอก</button>
+                    <button data-action="del" data-id="${item.id}" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">ลบ</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderAll() {
+        renderCalculator();
+        renderBundles();
+        renderLibrary();
+      }
+
+      // Bind Input Events
+      function bindInput(id, key, isText = false) {
+        const el = document.getElementById(id);
+        el.addEventListener('input', () => {
+          state[key] = isText ? el.value : num(el.value, 0);
+          if (key === 'closeRate') {
+            document.getElementById('inp-close-slider').value = Math.min(10, Math.max(0.5, state[key]));
+          }
+          saveState();
+          renderCalculator();
+          renderBundles();
+        });
+      }
+
+      bindInput('inp-name', 'name', true);
+      bindInput('inp-cost', 'cost');
+      bindInput('inp-pack', 'pack');
+      bindInput('inp-ship', 'ship');
+      bindInput('inp-price', 'price');
+      bindInput('inp-rts-loss', 'rtsLoss');
+      bindInput('inp-goal', 'goal');
+      bindInput('inp-cpc', 'cpc');
+      bindInput('inp-close-rate', 'closeRate');
+      bindInput('inp-cod-fee', 'codFeePct');
+      bindInput('inp-chat-rts', 'chatRtsPct');
+      bindInput('inp-plat-fee', 'platFeePct');
+      bindInput('inp-aff-fee', 'affFeePct');
+      bindInput('inp-plat-ad-pct', 'platAdPct');
+      bindInput('inp-plat-rts', 'platRtsPct');
+      bindInput('inp-target-margin', 'targetMarginPct');
+      bindInput('bundle-p2', 'bundleP2');
+      bindInput('bundle-p3', 'bundleP3');
+      bindInput('bundle-q4', 'bundleQ4');
+      bindInput('bundle-p4', 'bundleP4');
+
+      // Slider sync
+      document.getElementById('inp-close-slider').addEventListener('input', (e) => {
+        state.closeRate = num(e.target.value, 2);
+        document.getElementById('inp-close-rate').value = state.closeRate;
+        saveState();
+        renderCalculator();
+        renderBundles();
+      });
+
+      // Channel Toggle
+      document.getElementById('mode-chat-btn').addEventListener('click', () => {
+        state.channel = 'chat';
+        saveState();
+        updateChannelUI();
+        renderCalculator();
+        renderBundles();
+      });
+      document.getElementById('mode-platform-btn').addEventListener('click', () => {
+        state.channel = 'platform';
+        saveState();
+        updateChannelUI();
+        renderCalculator();
+        renderBundles();
+      });
+
+      // Tabs Navigation
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          saveState();
+          updateTabUI();
+        });
+      });
+
+      // Daily Ad Spend Converter
+      document.getElementById('toggle-daily-converter').addEventListener('click', () => {
+        document.getElementById('daily-converter-box').classList.toggle('hidden');
+      });
+      document.getElementById('apply-converter-btn').addEventListener('click', () => {
+        const spend = Math.max(0, num(document.getElementById('conv-spend').value));
+        const chats = Math.max(1, num(document.getElementById('conv-chats').value, 1));
+        state.cpc = Math.round((spend / chats) * 100) / 100;
+        document.getElementById('inp-cpc').value = state.cpc;
+        saveState();
+        renderCalculator();
+        renderBundles();
+        showToast(`อัปเดตค่าแอดต่อแชตเป็น ฿${state.cpc.toFixed(2)} แล้ว`);
+      });
+
+      // Auto-suggest Optimal Bundle Prices
+      document.getElementById('auto-bundle-btn').addEventListener('click', () => {
+        const targetM = Math.max(5, Math.min(75, num(state.targetMarginPct, 25)));
+        const rec2 = computeMinBundlePrice(state, 2, targetM);
+        const rec3 = computeMinBundlePrice(state, 3, targetM);
+        if (rec2 !== null) {
+          state.bundleP2 = Math.ceil(rec2 / 10) * 10;
+          document.getElementById('bundle-p2').value = state.bundleP2;
+        }
+        if (rec3 !== null) {
+          state.bundleP3 = Math.ceil(rec3 / 10) * 10;
+          document.getElementById('bundle-p3').value = state.bundleP3;
+        }
+        saveState();
+        renderBundles();
+        showToast(`คำนวณราคาโปรแนะนำที่ Net Margin ≥ ${targetM}% เรียบร้อย`);
+      });
+
+      // Save SKU to Library
+      document.getElementById('save-sku-btn').addEventListener('click', () => {
+        const item = {
+          id: 'sku-' + Date.now(),
+          channel: state.channel,
+          name: (state.name || 'สินค้าใหม่').trim(),
+          cost: state.cost,
+          pack: state.pack,
+          ship: state.ship,
+          price: state.price,
+          rtsLoss: state.rtsLoss,
+          goal: state.goal,
+          cpc: state.cpc,
+          closeRate: state.closeRate,
+          codFeePct: state.codFeePct,
+          chatRtsPct: state.chatRtsPct,
+          platFeePct: state.platFeePct,
+          affFeePct: state.affFeePct,
+          platAdPct: state.platAdPct,
+          platRtsPct: state.platRtsPct,
+          savedAt: Date.now(),
+        };
+        library.unshift(item);
+        saveLibraryData(library);
+        renderLibrary();
+        showToast(`บันทึก “${item.name}” ลงคลังแล้ว`);
+      });
+
+      // Library Row Actions
+      document.getElementById('library-table-body').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+        const idx = library.findIndex((i) => i.id === id);
+        if (idx === -1) return;
+
+        if (action === 'load') {
+          const item = library[idx];
+          Object.assign(state, {
+            channel: item.channel,
+            name: item.name,
+            cost: item.cost,
+            pack: item.pack,
+            ship: item.ship,
+            price: item.price,
+            rtsLoss: item.rtsLoss,
+            goal: item.goal,
+            cpc: item.cpc,
+            closeRate: item.closeRate,
+            codFeePct: item.codFeePct,
+            chatRtsPct: item.chatRtsPct,
+            platFeePct: item.platFeePct,
+            affFeePct: item.affFeePct,
+            platAdPct: item.platAdPct,
+            platRtsPct: item.platRtsPct,
+            activeTab: 'calculator',
+          });
+          saveState();
+          syncInputsFromState();
+          renderAll();
+          showToast(`โหลด “${item.name}” เข้าหน้าคำนวณแล้ว`);
+        } else if (action === 'dup') {
+          const copy = Object.assign({}, library[idx], {
+            id: 'sku-' + Date.now(),
+            name: library[idx].name + ' (สำเนา)',
+            savedAt: Date.now(),
+          });
+          library.unshift(copy);
+          saveLibraryData(library);
+          renderLibrary();
+          showToast('คัดลอกรายการสินค้าเรียบร้อย');
+        } else if (action === 'del') {
+          library.splice(idx, 1);
+          saveLibraryData(library);
+          renderLibrary();
+          showToast('ลบสินค้าออกจากคลังแล้ว');
+        }
+      });
+
+      // Export CSV (UTF-8 BOM for Thai in Excel / Numbers)
+      document.getElementById('export-csv-btn').addEventListener('click', () => {
+        if (library.length === 0) {
+          showToast('ยังไม่มีข้อมูลสินค้าสำหรับส่งออก');
+          return;
+        }
+        const headers = ['ชื่อสินค้า', 'ช่องทาง', 'ราคาขาย', 'ต้นทุนสินค้า', 'ค่าแพ็กและส่ง', 'ค่าแอดต่อออเดอร์', 'ค่าธรรมเนียมและตีกลับ', 'กำไรสุทธิต่อออเดอร์', 'Net Margin (%)'];
+        const lines = [headers.join(',')];
+        library.forEach((item) => {
+          const m = calculateMetrics(item);
+          const row = [
+            `"${String(item.name || '').replace(/"/g, '""')}"`,
+            item.channel === 'chat' ? 'แชต FB/LINE' : 'TikTok/Shopee',
+            item.price,
+            item.cost,
+            item.pack + item.ship,
+            m.adCost.toFixed(2),
+            m.feesAndRtsTotal.toFixed(2),
+            m.netProfit.toFixed(2),
+            m.netMarginPct.toFixed(2),
+          ];
+          lines.push(row.join(','));
+        });
+        const csvContent = '\uFEFF' + lines.join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'profit_ad_studio_products.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('ส่งออกไฟล์ CSV เรียบร้อยแล้ว');
+      });
+
+      // Copy Summary Report for LINE / Team Chat (execCommand fallback safe for offline/iframe)
+      document.getElementById('copy-report-btn').addEventListener('click', () => {
+        const m = calculateMetrics(state);
+        const ch = state.channel === 'chat' ? 'ยิงแอดแชต (FB/LINE)' : 'แพลตฟอร์ม (TikTok/Shopee)';
+        const text = [
+          `📊 สรุปกำไรสินค้า: ${state.name}`,
+          `ช่องทาง: ${ch}`,
+          `ราคาขาย: ${fmtTHBSmart(state.price)} | ทุนสินค้า: ${fmtTHBSmart(state.cost)}`,
+          `ค่าแอดจริง/ออเดอร์: ${fmtTHB(m.adCost, 2)} (Max CPA: ${fmtTHBSmart(m.maxCpa)})`,
+          `ค่าธรรมเนียม+ตีกลับ: ${fmtTHB(m.feesAndRtsTotal, 2)}`,
+          `✅ กำไรสุทธิจริง: ${fmtTHB(m.netProfit, 2)}/ออเดอร์ (${m.netMarginPct.toFixed(1)}%)`,
+          m.netProfit > 0 ? `🎯 เป้า ${fmtTHBSmart(state.goal)}/เดือน ต้องปิด ≈ ${m.ordersPerDay} บิล/วัน` : `⚠️ สถานะ: ขาดทุนต่อออเดอร์ ควรปรับราคาหรือลดค่าแอด`,
+        ].join('\n');
+
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('คัดลอกสรุปส่งไลน์/ทีมงานแล้ว');
+        } catch (err) {
+          showToast('ไม่สามารถคัดลอกอัตโนมัติได้');
+        }
+        document.body.removeChild(ta);
+      });
+
+      // Reset Modal Handlers
+      const resetModal = document.getElementById('reset-modal');
+      document.getElementById('open-reset-btn').addEventListener('click', () => {
+        resetModal.classList.remove('hidden');
+        resetModal.classList.add('flex');
+      });
+      function closeResetModal() {
+        resetModal.classList.add('hidden');
+        resetModal.classList.remove('flex');
+      }
+      document.getElementById('modal-cancel').addEventListener('click', closeResetModal);
+      document.getElementById('modal-reset-inputs').addEventListener('click', () => {
+        const keepTab = state.activeTab;
+        state = getDefaultState();
+        state.activeTab = keepTab;
+        saveState();
+        syncInputsFromState();
+        renderAll();
+        closeResetModal();
+        showToast('รีเซ็ตค่าหน้าคำนวณเรียบร้อย');
+      });
+      document.getElementById('modal-reset-all').addEventListener('click', () => {
+        state = getDefaultState();
+        library = getSampleLibrary();
+        saveState();
+        saveLibraryData(library);
+        syncInputsFromState();
+        renderAll();
+        closeResetModal();
+        showToast('โหลดข้อมูลตัวอย่างเริ่มต้นทั้งหมดแล้ว');
+      });
+
+      // Initialize app
+      syncInputsFromState();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
