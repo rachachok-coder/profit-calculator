@@ -540,4 +540,766 @@
             <!-- Pricing & Delivery GP -->
             <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
               <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-                <i class="fa-solid
+                <i class="fa-solid fa-motorcycle text-emerald-500"></i> ช่องทางขาย &amp; เดลิเวอรี (GP)
+              </h3>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="mb-1.5 block text-xs font-bold text-slate-600">ราคาขายหน้าร้าน (บ.)</label>
+                  <input id="food-price-shop" type="number" min="0" step="any" value="65" oninput="calcFood()"
+                         class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none" />
+                </div>
+                <div>
+                  <label class="mb-1.5 block text-xs font-bold text-slate-600">% GP เดลิเวอรี</label>
+                  <input id="food-gp-pct" type="number" min="0" max="80" step="any" value="32" oninput="calcFood()"
+                         class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="mb-1.5 block text-xs font-bold text-slate-600">ราคาขายบนแอป (บ.)</label>
+                  <input id="food-price-app" type="number" min="0" step="any" value="89" oninput="calcFood()"
+                         class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none" />
+                </div>
+                <div>
+                  <label class="mb-1.5 block text-xs font-bold text-slate-600">ค่าแอด/โปรโมชัน (บ.)</label>
+                  <input id="food-ad" type="number" min="0" step="any" value="0" oninput="calcFood()"
+                         class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-3">
+            <button onclick="saveToInventory('food')"
+                    class="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-bold text-white hover:bg-slate-800 transition active:scale-95">
+              <i class="fa-solid fa-floppy-disk"></i> บันทึกสูตรเมนูลงคลัง
+            </button>
+            <button onclick="copySummary('food')"
+                    class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50 transition active:scale-95">
+              <i class="fa-regular fa-copy"></i> คัดลอกสรุปส่ง LINE
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Column: Food Cost Dashboard -->
+        <div class="lg:col-span-4 space-y-4">
+          <!-- Food Cost % Status Card -->
+          <div id="food-status-card" class="rounded-2xl border p-5 transition-colors">
+            <div class="flex items-start gap-3">
+              <div id="food-status-icon" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white text-lg">
+                <i class="fa-solid fa-utensils"></i>
+              </div>
+              <div>
+                <span id="food-status-badge" class="inline-block rounded-full px-2.5 py-0.5 text-xs font-bold mb-1">Food Cost ดีมาก</span>
+                <p class="text-xs font-bold text-slate-500">Food Cost % (หน้าร้าน)</p>
+                <p id="food-cost-pct" class="text-3xl font-extrabold text-slate-900 leading-tight">0.0%</p>
+                <p id="food-status-desc" class="mt-1 text-xs font-medium text-slate-600">เกณฑ์มาตรฐานร้านอาหารคือ ≤ 35%</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Total Cost Breakdown -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <span class="text-xs font-bold text-slate-600">ต้นทุนรวมต่อจาน</span>
+              <span id="food-total-cost" class="text-xl font-extrabold text-slate-900">฿0.00</span>
+            </div>
+            <div class="space-y-1.5 text-xs font-medium text-slate-600">
+              <div class="flex justify-between">
+                <span>• ค่าวัตถุดิบหลัก</span>
+                <span id="food-breakdown-ing" class="font-bold text-slate-800">฿0.00</span>
+              </div>
+              <div class="flex justify-between">
+                <span>• เครื่องปรุงยิบย่อยแฝง</span>
+                <span id="food-breakdown-season" class="font-bold text-slate-800">฿0.00</span>
+              </div>
+              <div class="flex justify-between">
+                <span>• บรรจุภัณฑ์ + แก๊ส/ไฟ</span>
+                <span id="food-breakdown-overhead" class="font-bold text-slate-800">฿0.00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Profit Comparison -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+            <div class="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4">
+              <p class="text-xs font-bold text-emerald-800">กำไรสุทธิหน้าร้าน / จาน</p>
+              <p id="food-profit-shop" class="mt-1 text-2xl font-extrabold text-emerald-700">฿0.00</p>
+            </div>
+            <div class="rounded-2xl border border-indigo-200 bg-indigo-50/60 p-4">
+              <p class="text-xs font-bold text-indigo-800">กำไรสุทธิเดลิเวอรี / จาน (หลังหัก GP)</p>
+              <p id="food-profit-app" class="mt-1 text-2xl font-extrabold text-indigo-700">฿0.00</p>
+            </div>
+          </div>
+
+          <!-- Recommended Prices -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-2.5 text-xs">
+            <h4 class="font-extrabold text-slate-900 text-sm mb-2">ราคาขายแนะนำ</h4>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-600">หน้าร้าน (คุม Food Cost 30%)</span>
+              <span id="food-rec-30" class="font-extrabold text-slate-900">฿0</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-600">หน้าร้าน (คุม Food Cost 35%)</span>
+              <span id="food-rec-35" class="font-extrabold text-slate-900">฿0</span>
+            </div>
+            <div class="flex items-center justify-between border-t border-slate-100 pt-2">
+              <span class="text-slate-600">บนแอปเดลิเวอรี (ไม่ขาดทุน)</span>
+              <span id="food-rec-app" class="font-extrabold text-indigo-600">฿0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SAVED INVENTORY (LOCALSTORAGE) -->
+    <!-- ========================================================= -->
+    <section class="mt-8 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-database text-slate-700"></i>
+          <h3 class="text-base font-extrabold text-slate-900">คลังสินค้า / เมนูที่บันทึกไว้ในเครื่อง</h3>
+          <span id="inv-count" class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-600">0</span>
+        </div>
+        <button onclick="clearInventory()" class="text-xs font-bold text-rose-500 hover:text-rose-700">ล้างทั้งหมด</button>
+      </div>
+      <div id="inv-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+      </div>
+    </section>
+  </main>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
+      <div class="mb-4 flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+          <i class="fa-solid fa-sliders text-emerald-500"></i> ตั้งค่าแบรนด์ &amp; ส่งออกไฟล์
+        </h3>
+        <button onclick="closeSettingsModal()" class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="mb-1 block text-xs font-bold text-slate-600">ชื่อแอป / หัวข้อหลัก</label>
+          <input id="cfg-title" type="text" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20" />
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-bold text-slate-600">ชื่อแบรนด์ย่อย (ใต้หัวข้อ)</label>
+          <input id="cfg-subtitle" type="text" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20" />
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-bold text-slate-600">ลิงก์ LINE OA (ปุ่มสีเขียว)</label>
+          <input id="cfg-line" type="url" placeholder="https://line.me/R/ti/p/@yourid" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20" />
+        </div>
+        <div>
+          <label class="mb-1 block text-xs font-bold text-slate-600">ลิงก์ติดต่องานบริการ AI (ปุ่มสีดำ)</label>
+          <input id="cfg-ai" type="url" placeholder="https://line.me/R/ti/p/@yourid" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20" />
+        </div>
+      </div>
+
+      <div class="mt-6 flex flex-col sm:flex-row gap-2.5">
+        <button onclick="saveSettings()" class="flex-1 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-slate-800 transition">
+          บันทึกการตั้งค่า
+        </button>
+        <button onclick="downloadStandaloneHTML()" class="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-600 transition">
+          <i class="fa-solid fa-download"></i> ดาวน์โหลด index.html
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="mt-10 border-t border-slate-200 bg-white py-5 text-center text-xs text-slate-500">
+    <p>ข้อมูลทั้งหมดถูกเก็บไว้ในเครื่องของคุณ (localStorage) อย่างปลอดภัย ไม่มีการส่งออกภายนอก</p>
+  </footer>
+
+  <script>
+    /* =========================================================
+     * 1. GLOBAL STATE & CONFIG
+     * ========================================================= */
+    const CONFIG_KEY = 'profit_studio_config_v3';
+    const INV_KEY = 'profit_studio_inventory_v2';
+
+    const PLATFORM_PRESETS = {
+      tiktok: {
+        label: 'TikTok Shop',
+        commPct: 6.42,
+        servicePct: 6.42,
+        txPct: 3.21,
+        fixedFee: 1.07,
+        note: '* TikTok Shop ปี 2569: ค่าคอมฯ 6.42% + Growth Fee 6.42% + ธุรกรรม 3.21% (รวม VAT 7% แล้ว) + ค่าโครงสร้างพื้นฐาน ฿1.07/ออเดอร์ (ยอดขาย > 100 ชิ้น/30 วัน)'
+      },
+      shopee: {
+        label: 'Shopee',
+        commPct: 17.12,
+        servicePct: 0,
+        txPct: 3.21,
+        fixedFee: 1.07,
+        note: '* Shopee (มีผล 4 ส.ค. 69): หมวดแฟชั่นทั่วไป 17.12% (รวม VAT แล้ว) + ธุรกรรม 3.21% (3% × 1.07) + ค่าโครงสร้างพื้นฐาน ฿1.07/ออเดอร์ — หากเข้าโปรแกรมร้านโค้ดคุ้ม/Xtra ให้ใส่ 8.56 ในช่อง Growth/Xtra'
+      },
+      thaimart: {
+        label: 'Thaimart',
+        commPct: 0,
+        servicePct: 0,
+        txPct: 0,
+        fixedFee: 0,
+        note: '* Thaimart (ไทยมาร์ท): โปรสมัครฟรี ไม่มีค่าธรรมเนียม 0% และส่งฟรีไม่อั้นถึง 31 ธ.ค. 2569 (ปรับแก้ตัวเลขเองได้หากมีการเปลี่ยนเงื่อนไขภายหลัง)'
+      }
+    };
+
+    let appConfig = {
+      title: 'Profit & Ad Calculator Studio',
+      subtitle: 'โดย DC SHOP AI Studio',
+      lineUrl: 'https://line.me/R/ti/p/@100cmvir',
+      aiUrl: 'https://line.me/R/ti/p/@100cmvir',
+    };
+
+    let foodMode = 'dish';
+    let ingredients = [
+      { id: 1, name: 'หมูสับ', buyPrice: 160, buyQty: 1, buyUnit: 'kg', useQty: 120, useUnit: 'g', wastePct: 5 },
+      { id: 2, name: 'ข้าวสวย', buyPrice: 40, buyQty: 1, buyUnit: 'kg', useQty: 180, useUnit: 'g', wastePct: 0 },
+      { id: 3, name: 'ไข่ไก่', buyPrice: 135, buyQty: 30, buyUnit: 'egg', useQty: 1, useUnit: 'egg', wastePct: 0 },
+      { id: 4, name: 'ใบกะเพรา/พริก/กระเทียม', buyPrice: 20, buyQty: 100, buyUnit: 'g', useQty: 15, useUnit: 'g', wastePct: 15 },
+    ];
+
+    /* =========================================================
+     * 2. UNIT CONVERSION HELPER
+     * ========================================================= */
+    function toBaseUnit(qty, unit) {
+      if (unit === 'kg') return { val: qty * 1000, type: 'weight' };
+      if (unit === 'g') return { val: qty, type: 'weight' };
+      if (unit === 'l') return { val: qty * 1000, type: 'volume' };
+      if (unit === 'ml') return { val: qty, type: 'volume' };
+      return { val: qty, type: unit };
+    }
+
+    function calcIngredientCost(ing) {
+      const buyPrice = parseFloat(ing.buyPrice) || 0;
+      const buyQty = parseFloat(ing.buyQty) || 0;
+      const useQty = parseFloat(ing.useQty) || 0;
+      const wastePct = Math.min(Math.max(parseFloat(ing.wastePct) || 0, 0), 99);
+      if (buyQty <= 0 || buyPrice <= 0 || useQty <= 0) return 0;
+
+      const b = toBaseUnit(buyQty, ing.buyUnit);
+      const u = toBaseUnit(useQty, ing.useUnit);
+
+      const yieldFactor = 1 - (wastePct / 100);
+      const effectiveBuyQty = b.val * yieldFactor;
+      if (effectiveBuyQty <= 0) return 0;
+
+      return (buyPrice / effectiveBuyQty) * u.val;
+    }
+
+    /* =========================================================
+     * 3. TAB SWITCHING
+     * ========================================================= */
+    function switchTab(tab) {
+      ['chat', 'platform', 'food'].forEach(t => {
+        const content = document.getElementById(`tab-content-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tab) {
+          content.classList.remove('hidden');
+          btn.classList.add('tab-active');
+          btn.classList.remove('tab-inactive');
+        } else {
+          content.classList.add('hidden');
+          btn.classList.remove('tab-active');
+          btn.classList.add('tab-inactive');
+        }
+      });
+    }
+
+    /* =========================================================
+     * 4. STATUS CARD HELPER
+     * ========================================================= */
+    function applyStatusStyle(cardId, iconId, badgeId, level, badgeText) {
+      const card = document.getElementById(cardId);
+      const icon = document.getElementById(iconId);
+      const badge = document.getElementById(badgeId);
+
+      card.className = 'rounded-2xl border p-5 transition-colors ';
+      icon.className = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white text-lg ';
+      badge.className = 'inline-block rounded-full px-2.5 py-0.5 text-xs font-bold mb-1 ';
+
+      if (level === 'good') {
+        card.className += 'border-emerald-200 bg-emerald-50/80';
+        icon.className += 'bg-emerald-500';
+        icon.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+        badge.className += 'bg-emerald-100 text-emerald-800';
+      } else if (level === 'warn') {
+        card.className += 'border-amber-200 bg-amber-50/80';
+        icon.className += 'bg-amber-500';
+        icon.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+        badge.className += 'bg-amber-100 text-amber-800';
+      } else {
+        card.className += 'border-rose-200 bg-rose-50/80';
+        icon.className += 'bg-rose-500';
+        icon.innerHTML = '<i class="fa-solid fa-circle-xmark"></i>';
+        badge.className += 'bg-rose-100 text-rose-800';
+      }
+      badge.textContent = badgeText;
+    }
+
+    /* =========================================================
+     * 5. TAB 1: CHAT CALCULATOR
+     * ========================================================= */
+    function calcChat() {
+      const cost = parseFloat(document.getElementById('chat-cost').value) || 0;
+      const price = parseFloat(document.getElementById('chat-price').value) || 0;
+      const pack = parseFloat(document.getElementById('chat-pack').value) || 0;
+      const ship = parseFloat(document.getElementById('chat-ship').value) || 0;
+      const adType = document.getElementById('chat-ad-type').value;
+      const adVal = parseFloat(document.getElementById('chat-ad-val').value) || 0;
+
+      document.getElementById('chat-ad-label').textContent = adType === 'baht' ? 'ค่าแอดต่อออเดอร์ (บ.)' : 'ค่าแอด (% ของราคาขาย)';
+
+      const baseCost = cost + pack + ship;
+      const maxCPA = price - baseCost;
+      const adCost = adType === 'baht' ? adVal : (price * adVal / 100);
+      const profit = maxCPA - adCost;
+      const margin = price > 0 ? (profit / price) * 100 : 0;
+      const beRoas = maxCPA > 0 ? price / maxCPA : 0;
+
+      document.getElementById('chat-base-cost').textContent = `฿${baseCost.toFixed(2)}`;
+      document.getElementById('chat-max-cpa').textContent = `฿${maxCPA.toFixed(2)}`;
+      document.getElementById('chat-margin').textContent = `${margin.toFixed(1)}%`;
+      document.getElementById('chat-breakeven').textContent = beRoas > 0 ? `ROAS ${beRoas.toFixed(2)}x` : '-';
+      document.getElementById('chat-status-title').textContent = `กำไรสุทธิ ฿${profit.toFixed(2)} / ออเดอร์`;
+
+      const lineCta = document.getElementById('chat-line-cta');
+      if (profit < 0) {
+        applyStatusStyle('chat-status-card', 'chat-status-icon', 'chat-status-badge', 'bad', 'ขาดทุน — ควรหยุดแอด');
+        document.getElementById('chat-status-desc').textContent = `ต้องลดค่าแอดให้ต่ำกว่า ฿${Math.max(maxCPA, 0).toFixed(2)} หรือจัดโปรเซ็ตเพิ่มยอดบิล`;
+        if (lineCta) lineCta.classList.remove('hidden');
+      } else if (margin < 15) {
+        applyStatusStyle('chat-status-card', 'chat-status-icon', 'chat-status-badge', 'warn', 'กำไรบาง — ต้องคุมแอด');
+        document.getElementById('chat-status-desc').textContent = 'ควรอัปราคาหรือขายเป็นเซ็ต 2–3 ชิ้นเพื่อลดต้นทุนค่าแอดต่อตัว';
+        if (lineCta) lineCta.classList.add('hidden');
+      } else {
+        applyStatusStyle('chat-status-card', 'chat-status-icon', 'chat-status-badge', 'good', 'กำไรดี — ขยายแอดได้');
+        document.getElementById('chat-status-desc').textContent = 'มีพื้นที่เหลือสำหรับสเกลแอดและทำโปรโมชันต่อได้สบาย';
+        if (lineCta) lineCta.classList.add('hidden');
+      }
+
+      // Promo sets (1, 2, 3 pieces)
+      const tbody = document.getElementById('chat-promo-tbody');
+      const sets = [
+        { label: '1 ชิ้น (ราคาปกติ)', qty: 1, setPrice: price },
+        { label: '2 ชิ้น (ลด ~5%)', qty: 2, setPrice: Math.round(price * 2 * 0.95) },
+        { label: '3 ชิ้น (ลด ~10%)', qty: 3, setPrice: Math.round(price * 3 * 0.90) },
+      ];
+      tbody.innerHTML = sets.map(s => {
+        const setAd = adType === 'baht' ? adVal : (s.setPrice * adVal / 100);
+        const setProfit = s.setPrice - (cost * s.qty) - pack - ship - setAd;
+        const color = setProfit >= 0 ? 'text-emerald-600' : 'text-rose-600';
+        return `<tr>
+          <td class="py-2">${s.label}</td>
+          <td class="py-2 text-right font-bold">฿${s.setPrice}</td>
+          <td class="py-2 text-right font-extrabold ${color}">฿${setProfit.toFixed(2)}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    /* =========================================================
+     * 6. TAB 2: PLATFORM CALCULATOR (TikTok / Shopee / Thaimart)
+     * ========================================================= */
+    function applyPlatformPreset() {
+      const key = document.getElementById('plat-platform').value;
+      const preset = PLATFORM_PRESETS[key];
+      if (!preset) return;
+
+      document.getElementById('plat-comm-pct').value = preset.commPct;
+      document.getElementById('plat-service-pct').value = preset.servicePct;
+      document.getElementById('plat-tx-pct').value = preset.txPct;
+      document.getElementById('plat-fixed-fee').value = preset.fixedFee;
+      document.getElementById('plat-preset-note').textContent = preset.note;
+      calcPlatform();
+    }
+
+    function calcPlatform() {
+      const cost = parseFloat(document.getElementById('plat-cost').value) || 0;
+      const price = parseFloat(document.getElementById('plat-price').value) || 0;
+      const pack = parseFloat(document.getElementById('plat-pack').value) || 0;
+      const fixedFee = parseFloat(document.getElementById('plat-fixed-fee').value) || 0;
+      const commPct = parseFloat(document.getElementById('plat-comm-pct').value) || 0;
+      const servicePct = parseFloat(document.getElementById('plat-service-pct').value) || 0;
+      const txPct = parseFloat(document.getElementById('plat-tx-pct').value) || 0;
+      const affPct = parseFloat(document.getElementById('plat-aff-pct').value) || 0;
+      const adPct = parseFloat(document.getElementById('plat-ad-pct').value) || 0;
+
+      const totalFeePct = commPct + servicePct + txPct + affPct;
+      const totalFeeBaht = (price * (totalFeePct / 100)) + fixedFee;
+      const adBaht = price * (adPct / 100);
+      const profit = price - cost - pack - totalFeeBaht - adBaht;
+      const margin = price > 0 ? (profit / price) * 100 : 0;
+
+      const feeRatio = totalFeePct / 100;
+      const profitBeforeAd = price * (1 - feeRatio) - cost - pack - fixedFee;
+      const beRoas = profitBeforeAd > 0 ? price / profitBeforeAd : 0;
+
+      // Recommended price for 25% net profit margin
+      const denom = 1 - ((totalFeePct + adPct + 25) / 100);
+      const recPrice = denom > 0 ? (cost + pack + fixedFee) / denom : 0;
+
+      document.getElementById('plat-total-fee').textContent = `฿${totalFeeBaht.toFixed(2)}`;
+      document.getElementById('plat-be-roas').textContent = beRoas > 0 ? `${beRoas.toFixed(2)}x` : '-';
+      document.getElementById('plat-rec-price').textContent = recPrice > 0 ? `฿${Math.ceil(recPrice)}` : 'ปรับ % ลง';
+      document.getElementById('plat-status-title').textContent = `กำไรสุทธิ ฿${profit.toFixed(2)} / ออเดอร์`;
+
+      if (profit < 0) {
+        applyStatusStyle('plat-status-card', 'plat-status-icon', 'plat-status-badge', 'bad', 'ขาดทุน — โดนค่าธรรมเนียมกิน');
+        document.getElementById('plat-status-desc').textContent = 'แนะนำปรับราคาขายขึ้นตามช่องราคาขายแนะนำด้านล่าง';
+      } else if (margin < 15) {
+        applyStatusStyle('plat-status-card', 'plat-status-icon', 'plat-status-badge', 'warn', 'กำไรบาง');
+        document.getElementById('plat-status-desc').textContent = `เหลือกำไร ${margin.toFixed(1)}% ระวังค่าแอดหรือโปรโมชันเพิ่ม`;
+      } else {
+        applyStatusStyle('plat-status-card', 'plat-status-icon', 'plat-status-badge', 'good', 'กำไรดี');
+        document.getElementById('plat-status-desc').textContent = `เหลือกำไรสุทธิ ${margin.toFixed(1)}% หลังหักค่าธรรมเนียมครบ`;
+      }
+    }
+
+    /* =========================================================
+     * 7. TAB 3: FOOD COST CALCULATOR
+     * ========================================================= */
+    function setFoodMode(mode) {
+      foodMode = mode;
+      const btnDish = document.getElementById('food-mode-dish');
+      const btnBatch = document.getElementById('food-mode-batch');
+      const batchWrap = document.getElementById('food-batch-wrap');
+
+      if (mode === 'batch') {
+        btnBatch.className = 'rounded-lg bg-white py-2 text-xs font-bold text-slate-900 shadow-sm transition';
+        btnDish.className = 'rounded-lg py-2 text-xs font-bold text-slate-500 transition';
+        batchWrap.classList.remove('hidden');
+      } else {
+        btnDish.className = 'rounded-lg bg-white py-2 text-xs font-bold text-slate-900 shadow-sm transition';
+        btnBatch.className = 'rounded-lg py-2 text-xs font-bold text-slate-500 transition';
+        batchWrap.classList.add('hidden');
+      }
+      calcFood();
+    }
+
+    function renderIngredients() {
+      const tbody = document.getElementById('food-ingredients-tbody');
+      const units = [
+        { v: 'g', l: 'กรัม' },
+        { v: 'kg', l: 'กก.' },
+        { v: 'ml', l: 'มล.' },
+        { v: 'l', l: 'ลิตร' },
+        { v: 'egg', l: 'ฟอง' },
+        { v: 'pcs', l: 'ชิ้น' },
+      ];
+
+      tbody.innerHTML = ingredients.map((ing, idx) => {
+        const rowCost = calcIngredientCost(ing);
+        const buyOpts = units.map(u => `<option value="${u.v}" ${ing.buyUnit === u.v ? 'selected' : ''}>${u.l}</option>`).join('');
+        const useOpts = units.map(u => `<option value="${u.v}" ${ing.useUnit === u.v ? 'selected' : ''}>${u.l}</option>`).join('');
+
+        return `<tr class="align-middle">
+          <td class="py-2 pr-2">
+            <input type="text" value="${ing.name}" oninput="updateIng(${idx}, 'name', this.value)"
+                   class="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium focus:bg-white focus:outline-none" />
+          </td>
+          <td class="py-2 px-1">
+            <input type="number" min="0" step="any" value="${ing.buyPrice}" oninput="updateIng(${idx}, 'buyPrice', this.value)"
+                   class="w-full rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 text-xs font-bold text-right focus:bg-white focus:outline-none" />
+          </td>
+          <td class="py-2 px-1">
+            <div class="flex gap-1">
+              <input type="number" min="0" step="any" value="${ing.buyQty}" oninput="updateIng(${idx}, 'buyQty', this.value)"
+                     class="w-16 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 text-xs font-bold text-right focus:bg-white focus:outline-none" />
+              <select onchange="updateIng(${idx}, 'buyUnit', this.value)"
+                      class="rounded-lg border border-slate-200 bg-slate-50 px-1 py-1.5 text-[11px] font-bold">
+                ${buyOpts}
+              </select>
+            </div>
+          </td>
+          <td class="py-2 px-1">
+            <div class="flex gap-1">
+              <input type="number" min="0" step="any" value="${ing.useQty}" oninput="updateIng(${idx}, 'useQty', this.value)"
+                     class="w-16 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 text-xs font-bold text-right focus:bg-white focus:outline-none" />
+              <select onchange="updateIng(${idx}, 'useUnit', this.value)"
+                      class="rounded-lg border border-slate-200 bg-slate-50 px-1 py-1.5 text-[11px] font-bold">
+                ${useOpts}
+              </select>
+            </div>
+          </td>
+          <td class="py-2 px-1">
+            <input type="number" min="0" max="95" step="1" value="${ing.wastePct}" oninput="updateIng(${idx}, 'wastePct', this.value)"
+                   class="w-full rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 text-xs font-bold text-center focus:bg-white focus:outline-none" />
+          </td>
+          <td class="py-2 px-2 text-right font-extrabold text-slate-900">฿${rowCost.toFixed(2)}</td>
+          <td class="py-2 pl-1 text-center">
+            <button onclick="removeIng(${idx})" class="text-slate-400 hover:text-rose-500 transition p-1" title="ลบรายการ">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    function updateIng(idx, field, val) {
+      ingredients[idx][field] = val;
+      if (field !== 'name') {
+        calcFood();
+        const tbody = document.getElementById('food-ingredients-tbody');
+        const cell = tbody.rows[idx]?.cells[5];
+        if (cell) cell.textContent = `฿${calcIngredientCost(ingredients[idx]).toFixed(2)}`;
+      }
+    }
+
+    function addIngredientRow() {
+      ingredients.push({
+        id: Date.now(),
+        name: 'วัตถุดิบใหม่',
+        buyPrice: 100,
+        buyQty: 1,
+        buyUnit: 'kg',
+        useQty: 100,
+        useUnit: 'g',
+        wastePct: 0,
+      });
+      renderIngredients();
+      calcFood();
+    }
+
+    function removeIng(idx) {
+      ingredients.splice(idx, 1);
+      renderIngredients();
+      calcFood();
+    }
+
+    function calcFood() {
+      const totalIngRaw = ingredients.reduce((sum, ing) => sum + calcIngredientCost(ing), 0);
+      const servings = foodMode === 'batch' ? Math.max(parseFloat(document.getElementById('food-servings').value) || 1, 1) : 1;
+      const ingPerDish = totalIngRaw / servings;
+
+      const sType = document.getElementById('food-seasoning-type').value;
+      const sVal = parseFloat(document.getElementById('food-seasoning-val').value) || 0;
+      const seasoningCost = sType === 'percent' ? (ingPerDish * sVal / 100) : sVal;
+
+      const pack = parseFloat(document.getElementById('food-pack').value) || 0;
+      const energy = parseFloat(document.getElementById('food-energy').value) || 0;
+      const overhead = pack + energy;
+
+      const totalCostPerDish = ingPerDish + seasoningCost + overhead;
+
+      const priceShop = parseFloat(document.getElementById('food-price-shop').value) || 0;
+      const gpPct = parseFloat(document.getElementById('food-gp-pct').value) || 0;
+      const priceApp = parseFloat(document.getElementById('food-price-app').value) || 0;
+      const adCost = parseFloat(document.getElementById('food-ad').value) || 0;
+
+      const foodCostPct = priceShop > 0 ? (totalCostPerDish / priceShop) * 100 : 0;
+      const profitShop = priceShop - totalCostPerDish - adCost;
+      const profitApp = priceApp * (1 - gpPct / 100) - totalCostPerDish - adCost;
+
+      const rec30 = totalCostPerDish / 0.30;
+      const rec35 = totalCostPerDish / 0.35;
+      const recApp = (1 - gpPct / 100) > 0 ? (totalCostPerDish + adCost) / (1 - gpPct / 100) : 0;
+
+      document.getElementById('food-cost-pct').textContent = `${foodCostPct.toFixed(1)}%`;
+      document.getElementById('food-total-cost').textContent = `฿${totalCostPerDish.toFixed(2)}`;
+      document.getElementById('food-breakdown-ing').textContent = `฿${ingPerDish.toFixed(2)}`;
+      document.getElementById('food-breakdown-season').textContent = `฿${seasoningCost.toFixed(2)}`;
+      document.getElementById('food-breakdown-overhead').textContent = `฿${overhead.toFixed(2)}`;
+      document.getElementById('food-profit-shop').textContent = `฿${profitShop.toFixed(2)}`;
+      document.getElementById('food-profit-app').textContent = `฿${profitApp.toFixed(2)}`;
+
+      document.getElementById('food-rec-30').textContent = `฿${Math.ceil(rec30)}`;
+      document.getElementById('food-rec-35').textContent = `฿${Math.ceil(rec35)}`;
+      document.getElementById('food-rec-app').textContent = `฿${Math.ceil(recApp)}`;
+
+      if (foodCostPct <= 35) {
+        applyStatusStyle('food-status-card', 'food-status-icon', 'food-status-badge', 'good', 'เกณฑ์ดี (≤ 35%)');
+        document.getElementById('food-status-desc').textContent = 'มีพื้นที่เหลือสำหรับค่าเช่า ค่าแรง และค่าแอด';
+      } else if (foodCostPct <= 40) {
+        applyStatusStyle('food-status-card', 'food-status-icon', 'food-status-badge', 'warn', 'เริ่มตึง (36%–40%)');
+        document.getElementById('food-status-desc').textContent = 'ควรปรับปริมาณวัตถุดิบหรือจัดเซ็ตคู่เครื่องดื่มเพิ่มกำไร';
+      } else {
+        applyStatusStyle('food-status-card', 'food-status-icon', 'food-status-badge', 'bad', 'เสี่ยงขาดทุน (> 40%)');
+        document.getElementById('food-status-desc').textContent = 'ต้นทุนอาหารสูงเกินเกณฑ์ โดยเฉพาะเมื่อขายผ่านเดลิเวอรี';
+      }
+    }
+
+    /* =========================================================
+     * 8. INVENTORY (LOCALSTORAGE)
+     * ========================================================= */
+    function getInventory() {
+      try { return JSON.parse(localStorage.getItem(INV_KEY)) || []; }
+      catch { return []; }
+    }
+
+    function saveToInventory(mode) {
+      const inv = getInventory();
+      let item = { id: Date.now(), mode, date: new Date().toLocaleDateString('th-TH') };
+
+      if (mode === 'chat') {
+        item.name = document.getElementById('chat-name').value || 'สินค้าไม่ระบุชื่อ';
+        item.metric = document.getElementById('chat-status-title').textContent;
+        item.badge = 'แชต FB/LINE';
+      } else if (mode === 'platform') {
+        const key = document.getElementById('plat-platform').value;
+        item.name = document.getElementById('plat-name').value || 'สินค้าไม่ระบุชื่อ';
+        item.metric = document.getElementById('plat-status-title').textContent;
+        item.badge = PLATFORM_PRESETS[key]?.label || 'Platform';
+      } else {
+        item.name = document.getElementById('food-name').value || 'เมนูไม่ระบุชื่อ';
+        item.metric = `ต้นทุน ${document.getElementById('food-total-cost').textContent} | FC ${document.getElementById('food-cost-pct').textContent}`;
+        item.badge = 'อาหาร/คาเฟ่';
+      }
+
+      inv.unshift(item);
+      localStorage.setItem(INV_KEY, JSON.stringify(inv));
+      renderInventory();
+      showToast('บันทึกลงคลังสินค้าเรียบร้อย');
+    }
+
+    function renderInventory() {
+      const inv = getInventory();
+      document.getElementById('inv-count').textContent = inv.length;
+      const list = document.getElementById('inv-list');
+
+      if (inv.length === 0) {
+        list.innerHTML = `<p class="col-span-full py-6 text-center text-xs text-slate-400">ยังไม่มีรายการที่บันทึก กดปุ่ม "บันทึกลงคลังสินค้า" เพื่อเก็บประวัติ</p>`;
+        return;
+      }
+
+      list.innerHTML = inv.map(item => `
+        <div class="flex items-start justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+          <div class="min-w-0 pr-2">
+            <span class="inline-block rounded-md bg-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-700 mb-1">${item.badge}</span>
+            <p class="truncate text-sm font-bold text-slate-900">${item.name}</p>
+            <p class="text-xs font-medium text-emerald-700 mt-0.5">${item.metric}</p>
+            <p class="text-[10px] text-slate-400 mt-1">${item.date}</p>
+          </div>
+          <button onclick="deleteInventoryItem(${item.id})" class="text-slate-400 hover:text-rose-500 p-1">
+            <i class="fa-solid fa-trash-can text-xs"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function deleteInventoryItem(id) {
+      const inv = getInventory().filter(i => i.id !== id);
+      localStorage.setItem(INV_KEY, JSON.stringify(inv));
+      renderInventory();
+      showToast('ลบรายการแล้ว');
+    }
+
+    function clearInventory() {
+      localStorage.removeItem(INV_KEY);
+      renderInventory();
+      showToast('ล้างคลังสินค้าเรียบร้อย');
+    }
+
+    /* =========================================================
+     * 9. COPY SUMMARY & TOAST
+     * ========================================================= */
+    function copySummary(mode) {
+      let text = '';
+      if (mode === 'chat') {
+        text = `📊 สรุปกำไร (แชต FB/LINE)\nสินค้า: ${document.getElementById('chat-name').value}\n${document.getElementById('chat-status-title').textContent}\nเพดานค่าแอด: ${document.getElementById('chat-max-cpa').textContent}`;
+      } else if (mode === 'platform') {
+        const key = document.getElementById('plat-platform').value;
+        const pLabel = PLATFORM_PRESETS[key]?.label || 'Platform';
+        text = `📊 สรุปกำไร (${pLabel})\nสินค้า: ${document.getElementById('plat-name').value}\n${document.getElementById('plat-status-title').textContent}\nค่าธรรมเนียมรวม: ${document.getElementById('plat-total-fee').textContent}\nราคาแนะนำ: ${document.getElementById('plat-rec-price').textContent}`;
+      } else {
+        text = `🍽 สรุปต้นทุนอาหาร (Food Cost)\nเมนู: ${document.getElementById('food-name').value}\nต้นทุนรวม/จาน: ${document.getElementById('food-total-cost').textContent}\nFood Cost: ${document.getElementById('food-cost-pct').textContent}\nกำไรหน้าร้าน: ${document.getElementById('food-profit-shop').textContent}\nกำไรเดลิเวอรี: ${document.getElementById('food-profit-app').textContent}`;
+      }
+
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('คัดลอกสรุปส่ง LINE เรียบร้อย');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2400);
+    }
+
+    /* =========================================================
+     * 10. SETTINGS MODAL & STANDALONE EXPORT
+     * ========================================================= */
+    function loadConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(CONFIG_KEY));
+        if (saved) appConfig = { ...appConfig, ...saved };
+      } catch {}
+      applyConfig();
+    }
+
+    function applyConfig() {
+      document.getElementById('brand-title-display').textContent = appConfig.title;
+      document.getElementById('brand-subtitle-display').textContent = appConfig.subtitle;
+      document.getElementById('line-oa-btn').href = appConfig.lineUrl;
+      document.getElementById('ai-service-btn').href = appConfig.aiUrl;
+      document.getElementById('ai-service-btn-mobile').href = appConfig.aiUrl;
+    }
+
+    function openSettingsModal() {
+      document.getElementById('cfg-title').value = appConfig.title;
+      document.getElementById('cfg-subtitle').value = appConfig.subtitle;
+      document.getElementById('cfg-line').value = appConfig.lineUrl;
+      document.getElementById('cfg-ai').value = appConfig.aiUrl;
+      const modal = document.getElementById('settings-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById('settings-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveSettings() {
+      appConfig.title = document.getElementById('cfg-title').value || appConfig.title;
+      appConfig.subtitle = document.getElementById('cfg-subtitle').value || appConfig.subtitle;
+      appConfig.lineUrl = document.getElementById('cfg-line').value || appConfig.lineUrl;
+      appConfig.aiUrl = document.getElementById('cfg-ai').value || appConfig.aiUrl;
+      localStorage.setItem(CONFIG_KEY, JSON.stringify(appConfig));
+      applyConfig();
+      closeSettingsModal();
+      showToast('บันทึกการตั้งค่าแบรนด์เรียบร้อย');
+    }
+
+    function downloadStandaloneHTML() {
+      saveSettings();
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('ดาวน์โหลด index.html สำเร็จ');
+    }
+
+    /* =========================================================
+     * 11. INITIALIZE
+     * ========================================================= */
+    window.onload = () => {
+      loadConfig();
+      calcChat();
+      applyPlatformPreset();
+      renderIngredients();
+      calcFood();
+      renderInventory();
+    };
+  </script>
+</body>
+</html>
