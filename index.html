@@ -633,22 +633,50 @@
           </div>
 
           <!-- Recommended Prices -->
-          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-2.5 text-xs">
-            <h4 class="font-extrabold text-slate-900 text-sm mb-2">ราคาขายแนะนำ</h4>
-            <div class="flex items-center justify-between">
-              <span class="text-slate-600">หน้าร้าน (คุม Food Cost 30%)</span>
-              <span id="food-rec-30" class="font-extrabold text-slate-900">฿0</span>
+          <!-- Recommended Prices & Delivery Pricing Calculator -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3 text-xs">
+            <h4 class="font-extrabold text-slate-900 text-sm">ราคาขายแนะนำ &amp; ตั้งราคาเดลิเวอรี</h4>
+            
+            <!-- Shop Recommended -->
+            <div class="space-y-1.5 pb-2.5 border-b border-slate-100">
+              <div class="flex items-center justify-between">
+                <span class="text-slate-600">หน้าร้าน (คุม Food Cost 30%)</span>
+                <span id="food-rec-30" class="font-extrabold text-slate-900">฿0</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-600">หน้าร้าน (คุม Food Cost 35%)</span>
+                <span id="food-rec-35" class="font-extrabold text-slate-900">฿0</span>
+              </div>
             </div>
-            <div class="flex items-center justify-between">
-              <span class="text-slate-600">หน้าร้าน (คุม Food Cost 35%)</span>
-              <span id="food-rec-35" class="font-extrabold text-slate-900">฿0</span>
-            </div>
-            <div class="flex items-center justify-between border-t border-slate-100 pt-2">
-              <span class="text-slate-600">บนแอปเดลิเวอรี (ไม่ขาดทุน)</span>
-              <span id="food-rec-app" class="font-extrabold text-indigo-600">฿0</span>
+
+            <!-- Delivery VAT toggle -->
+            <label class="flex items-center justify-between cursor-pointer select-none rounded-lg bg-indigo-50/70 px-3 py-2">
+              <span class="font-bold text-indigo-900">บวก VAT 7% ของค่า GP ด้วย</span>
+              <input id="food-gp-vat" type="checkbox" checked onchange="calcFood()" class="h-4 w-4 accent-indigo-600 rounded" />
+            </label>
+
+            <div class="space-y-2 pt-1">
+              <div class="flex items-center justify-between">
+                <span class="text-slate-600">GP จริงสุทธิ (หลังรวม VAT)</span>
+                <span id="food-gp-effective" class="font-extrabold text-rose-600">32.1%</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-600">จุดคุ้มทุนบนแอป (ไม่ขาดทุน)</span>
+                <span id="food-rec-app" class="font-extrabold text-slate-900">฿0</span>
+              </div>
+              <div class="flex items-center justify-between rounded-xl bg-indigo-50 px-3 py-2.5 border border-indigo-200">
+                <div>
+                  <p class="font-bold text-indigo-900">ราคาแนะนำ (กำไรเท่าหน้าร้าน)</p>
+                  <p class="text-[10px] text-indigo-700">หัก GP แล้วยังเหลือกำไรเท่าเดิม</p>
+                </div>
+                <span id="food-rec-app-match" class="text-lg font-extrabold text-indigo-700">฿0</span>
+              </div>
+              <div class="flex items-center justify-between rounded-xl bg-emerald-50 px-3 py-2 border border-emerald-200">
+                <span class="font-bold text-emerald-900">ราคาแนะนำ (บวกเผื่อโปร/ส่วนลด 10%)</span>
+                <span id="food-rec-app-promo" class="font-extrabold text-emerald-700">฿0</span>
+              </div>
             </div>
           </div>
-        </div>
       </div>
     </section>
 
@@ -1092,13 +1120,19 @@
       const priceApp = parseFloat(document.getElementById('food-price-app').value) || 0;
       const adCost = parseFloat(document.getElementById('food-ad').value) || 0;
 
+      const gpHasVat = document.getElementById('food-gp-vat')?.checked ?? false;
+      const effectiveGpPct = gpHasVat ? (gpPct * 1.07) : gpPct;
+      const gpFactor = Math.max(1 - (effectiveGpPct / 100), 0.01);
+
       const foodCostPct = priceShop > 0 ? (totalCostPerDish / priceShop) * 100 : 0;
       const profitShop = priceShop - totalCostPerDish - adCost;
-      const profitApp = priceApp * (1 - gpPct / 100) - totalCostPerDish - adCost;
+      const profitApp = priceApp * gpFactor - totalCostPerDish - adCost;
 
       const rec30 = totalCostPerDish / 0.30;
       const rec35 = totalCostPerDish / 0.35;
-      const recApp = (1 - gpPct / 100) > 0 ? (totalCostPerDish + adCost) / (1 - gpPct / 100) : 0;
+      const recApp = (totalCostPerDish + adCost) / gpFactor;
+      const recAppMatch = Math.max(priceShop, totalCostPerDish + adCost) / gpFactor;
+      const recAppPromo = recAppMatch / 0.90;
 
       document.getElementById('food-cost-pct').textContent = `${foodCostPct.toFixed(1)}%`;
       document.getElementById('food-total-cost').textContent = `฿${totalCostPerDish.toFixed(2)}`;
@@ -1110,7 +1144,13 @@
 
       document.getElementById('food-rec-30').textContent = `฿${Math.ceil(rec30)}`;
       document.getElementById('food-rec-35').textContent = `฿${Math.ceil(rec35)}`;
+      const gpEffEl = document.getElementById('food-gp-effective');
+      if (gpEffEl) gpEffEl.textContent = `${effectiveGpPct.toFixed(1)}%`;
       document.getElementById('food-rec-app').textContent = `฿${Math.ceil(recApp)}`;
+      const matchEl = document.getElementById('food-rec-app-match');
+      if (matchEl) matchEl.textContent = `฿${Math.ceil(recAppMatch)}`;
+      const promoEl = document.getElementById('food-rec-app-promo');
+      if (promoEl) promoEl.textContent = `฿${Math.ceil(recAppPromo)}`;
 
       if (foodCostPct <= 35) {
         applyStatusStyle('food-status-card', 'food-status-icon', 'food-status-badge', 'good', 'เกณฑ์ดี (≤ 35%)');
