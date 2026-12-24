@@ -130,4 +130,688 @@
     <section id="panel-platform" class="hidden grid grid-cols-1 gap-6 lg:grid-cols-12">
       <div class="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <h2 class="mb-4 text-base font-extrabold text-slate-900">1. กรอกข้อมูลสินค้า (Shopee / Lazada / TikTok Shop)</h2>
-        <div class="grid grid-cols-1 gap-
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div class="sm:col-span-2">
+            <label class="mb-1 block text-xs font-bold text-slate-600">แพลตฟอร์ม</label>
+            <select id="plat-platform" onchange="applyPlatformPreset()"
+                    class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-bold focus:bg-white focus:outline-none">
+              <option value="shopee">Shopee (~10% ค่าธรรมเนียมรวม)</option>
+              <option value="tiktok">TikTok Shop (~9% ค่าธรรมเนียมรวม)</option>
+              <option value="lazada">Lazada (~10.5% ค่าธรรมเนียมรวม)</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="mb-1 block text-xs font-bold text-slate-600">ชื่อสินค้า</label>
+            <input id="plat-name" type="text" placeholder="เช่น สินค้าขายดีในร้าน"
+                   class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold focus:bg-white focus:outline-none" />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-bold text-slate-600">ราคาขายหน้าแอป (บาท)</label>
+            <input id="plat-price" type="number" step="0.01" value="299" oninput="calcPlatform()"
+                   class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-bold focus:bg-white focus:outline-none" />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-bold text-slate-600">ต้นทุนสินค้า + แพ็ก (บาท)</label>
+            <input id="plat-cost" type="number" step="0.01" value="130" oninput="calcPlatform()"
+                   class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-bold focus:bg-white focus:outline-none" />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-bold text-slate-600">ค่าธรรมเนียมแพลตฟอร์ม (%)</label>
+            <input id="plat-fee" type="number" step="0.1" value="10" oninput="calcPlatform()"
+                   class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-bold focus:bg-white focus:outline-none" />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-bold text-slate-600">ค่า Affiliate / แอด (%)</label>
+            <input id="plat-aff" type="number" step="0.1" value="10" oninput="calcPlatform()"
+                   class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-bold focus:bg-white focus:outline-none" />
+          </div>
+        </div>
+        <div class="mt-5 flex flex-wrap gap-2">
+          <button onclick="saveToInventory('platform')" class="rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-800 transition active:scale-95">
+            <i class="fa-solid fa-bookmark mr-1.5"></i> บันทึกเข้าคลัง
+          </button>
+          <button onclick="copySummary('platform')" class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition active:scale-95">
+            <i class="fa-regular fa-copy mr-1.5"></i> คัดลอกสรุปส่ง LINE
+          </button>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 space-y-4">
+        <div id="plat-status-card" class="rounded-2xl border p-5 shadow-sm transition">
+          <div class="flex items-center justify-between mb-2">
+            <span id="plat-status-badge" class="rounded-full px-3 py-1 text-[11px] font-extrabold">สถานะ</span>
+            <i id="plat-status-icon" class="fa-solid fa-circle-check text-xl"></i>
+          </div>
+          <h3 id="plat-status-title" class="text-xl font-extrabold">-</h3>
+          <p id="plat-status-desc" class="mt-1 text-xs font-medium opacity-85">-</p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3 text-sm">
+          <div class="flex justify-between"><span class="text-slate-500">หักค่าธรรมเนียมแพลตฟอร์ม</span><span id="plat-fee-baht" class="font-bold text-rose-600">-฿0.00</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">หักค่า Affiliate / แอด</span><span id="plat-aff-baht" class="font-bold text-rose-600">-฿0.00</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">เงินเข้าบัญชีสุทธิ (ก่อนหักทุน)</span><span id="plat-net-in" class="font-bold">฿0.00</span></div>
+          <div class="border-t border-slate-100 pt-3 flex justify-between"><span class="text-slate-500">กำไรสุทธิต่อชิ้น</span><span id="plat-profit" class="font-extrabold text-emerald-600">฿0.00</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Margin สุทธิ</span><span id="plat-margin" class="font-bold">0.0%</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3: FOOD COST & DELIVERY ================= -->
+    <section id="panel-food" class="hidden grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div class="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 class="mb-4 text-base font-extrabold text-slate-900">1. ต้นทุนเมนูอาหาร / เครื่องดื่ม & เดลิเวอรี</h2>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div class="sm:col-span-2">
+            <label class="mb-1 block text-xs font-bold text-slate-600">ชื่อเมนู</label>
+            <input id="food-name" type="text" placeholder="เช่น ข้าวกะเพราหมูสับไข่ดาว"
+                   class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold focus:bg-white focus:outline-none" />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-bold text-slate-600">ต้นทุนวัตถุดิบหลัก (บาท/จาน)</label>
+            <input id="food-ing" type="number" step="0.01" value="25" oninput="calcFood()"
+                   class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-bold focus:bg-white focus:outline-none" />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-bold text-slate-600">เครื่องปรุงแฝง (% ของวัตถุดิบ)</label>
+            <input id="food-season" type="number" step="0.5" value="10" oninput="calcFood()"
+                   class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-bold focus:bg-white focus:outline-none" />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-bold text-slate-600">ค่าบรรจุภัณฑ์/กล่อง/ช้อน (บาท)</label>
+            <input id="food-pack" type="number" step="0.01" value="5" oninput="calcFood()"
+                   class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-bold focus:bg-white focus:outline-none" />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-bold text-slate-600">ค่าแก๊ส/ไฟ/น้ำแฝง (บาท)</label>
+            <input id="food-energy" type="number" step="0.01" value="3" oninput="calcFood()"
+                   class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-bold focus:bg-white focus:outline-none" />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-bold text-slate-600">ราคาขายหน้าร้าน (บาท)</label>
+            <input id="food-price-shop" type="number" step="0.01" value="65" oninput="calcFood()"
+                   class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-bold focus:bg-white focus:outline-none" />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-bold text-slate-600">ราคาขายบนแอปเดลิเวอรี (บาท)</label>
+            <input id="food-price-app" type="number" step="0.01" value="95" oninput="calcFood()"
+                   class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-bold focus:bg-white focus:outline-none" />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-bold text-slate-600">ค่า GP แอป (%)</label>
+            <input id="food-gp-pct" type="number" step="0.1" value="30" oninput="calcFood()"
+                   class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-bold focus:bg-white focus:outline-none" />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-bold text-slate-600">ค่าแอด/โปรโมชัน (บาท/ออเดอร์)</label>
+            <input id="food-ad" type="number" step="0.01" value="0" oninput="calcFood()"
+                   class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-bold focus:bg-white focus:outline-none" />
+          </div>
+          <div class="sm:col-span-2 flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5">
+            <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+              <input id="food-gp-vat" type="checkbox" checked onchange="calcFood()" class="h-4 w-4 rounded border-slate-300 text-slate-900" />
+              คิด VAT 7% บนค่า GP (เช่น GP 30% + VAT 7% = 32.1%)
+            </label>
+            <span class="text-xs font-extrabold text-rose-600">GP จริง: <span id="food-gp-effective">32.1%</span></span>
+          </div>
+        </div>
+        <div class="mt-5 flex flex-wrap gap-2">
+          <button onclick="saveToInventory('food')" class="rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-800 transition active:scale-95">
+            <i class="fa-solid fa-bookmark mr-1.5"></i> บันทึกเข้าคลัง
+          </button>
+          <button onclick="copySummary('food')" class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition active:scale-95">
+            <i class="fa-regular fa-copy mr-1.5"></i> คัดลอกสรุปส่ง LINE
+          </button>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 space-y-4">
+        <div id="food-status-card" class="rounded-2xl border p-5 shadow-sm transition">
+          <div class="flex items-center justify-between mb-2">
+            <span id="food-status-badge" class="rounded-full px-3 py-1 text-[11px] font-extrabold">สถานะ</span>
+            <i id="food-status-icon" class="fa-solid fa-utensils text-xl"></i>
+          </div>
+          <h3 class="text-sm font-bold opacity-80">สัดส่วนต้นทุนอาหาร (Food Cost %)</h3>
+          <p id="food-cost-pct" class="text-3xl font-extrabold">0.0%</p>
+          <p id="food-status-desc" class="mt-1 text-xs font-medium opacity-85">-</p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-2.5 text-sm">
+          <div class="flex justify-between font-bold"><span>ต้นทุนรวมต่อจาน</span><span id="food-total-cost">฿0.00</span></div>
+          <div class="flex justify-between text-xs text-slate-500 pl-2"><span>• วัตถุดิบหลัก</span><span id="food-breakdown-ing">฿0.00</span></div>
+          <div class="flex justify-between text-xs text-slate-500 pl-2"><span>• เครื่องปรุงแฝง</span><span id="food-breakdown-season">฿0.00</span></div>
+          <div class="flex justify-between text-xs text-slate-500 pl-2"><span>• กล่อง/แก๊ส/ไฟ</span><span id="food-breakdown-overhead">฿0.00</span></div>
+          <div class="border-t border-slate-100 pt-2.5 flex justify-between"><span class="text-slate-600">กำไรขายหน้าร้าน</span><span id="food-profit-shop" class="font-extrabold text-emerald-600">฿0.00</span></div>
+          <div class="flex justify-between"><span class="text-slate-600">กำไรขายผ่านแอป</span><span id="food-profit-app" class="font-extrabold text-indigo-600">฿0.00</span></div>
+          <div class="border-t border-slate-100 pt-2.5 space-y-1.5 text-xs">
+            <div class="flex justify-between"><span class="text-slate-500">ราคาหน้าร้านแนะนำ (FC 30%)</span><span id="food-rec-30" class="font-bold">฿0</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">ราคาหน้าร้านแนะนำ (FC 35%)</span><span id="food-rec-35" class="font-bold">฿0</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">ราคาแอปขั้นต่ำ (เท่าทุน)</span><span id="food-rec-app" class="font-bold">฿0</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">ราคาแอป (รับสุทธิเท่าหน้าร้าน)</span><span id="food-rec-app-match" class="font-extrabold text-indigo-700">฿0</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">ราคาแอป (เผื่อจัดโปรลด 10%)</span><span id="food-rec-app-promo" class="font-bold text-amber-700">฿0</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Inventory Section -->
+    <section class="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900"><i class="fa-solid fa-box-archive mr-1.5 text-slate-500"></i> คลังสินค้า / เมนูที่บันทึกไว้</h2>
+          <p id="inv-limit-note" class="text-[11px] font-medium text-slate-500">โหมดฟรีบันทึกได้สูงสุด 3 รายการ (ข้อมูลเก็บในเครื่องนี้)</p>
+        </div>
+        <button onclick="clearInventory()" class="rounded-lg px-3 py-1.5 text-xs font-bold text-rose-600 hover:bg-rose-50 transition">ล้างทั้งหมด</button>
+      </div>
+      <div id="inv-list" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
+    </section>
+  </main>
+
+  <!-- Pro Upgrade & License Modal -->
+  <div id="pro-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
+      <div class="mb-4 flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+          <i class="fa-solid fa-crown text-amber-500"></i> อัปเกรดเป็น Pro ไม่จำกัด
+        </h3>
+        <button onclick="closeProModal()" class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <p class="mb-4 text-xs text-slate-600">โหมดฟรีบันทึกสินค้า/เมนูได้สูงสุด <b>3 รายการ</b> อัปเกรดเพื่อบันทึกไม่จำกัดและปลดล็อกฟีเจอร์อัปเดตเรตค่าธรรมเนียมตลอดอายุการใช้งาน</p>
+
+      <div class="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div class="flex flex-col justify-between rounded-2xl border border-slate-200 p-4">
+          <div>
+            <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold text-slate-700">รายเดือน</span>
+            <p class="mt-2 text-2xl font-extrabold text-slate-900">฿99<span class="text-xs font-medium text-slate-500"> / เดือน</span></p>
+            <p class="mt-1 text-[11px] text-slate-500">เหมาะสำหรับทดลองใช้จริง คุมต้นทุนทุกออเดอร์</p>
+          </div>
+          <a href="https://line.me/R/ti/p/@100cmvir?text=%E0%B8%AA%E0%B8%99%E0%B9%83%E0%B8%88%E0%B8%AA%E0%B8%A1%E0%B8%B1%E0%B8%84%E0%B8%A3%20Pro%20%E0%B8%A3%E0%B8%B2%E0%B8%A2%E0%B9%80%E0%B8%94%E0%B8%B7%E0%B8%AD%E0%B8%99%2099%20%E0%B8%9A%E0%B8%B2%E0%B8%97%20Profit%20%26%20Ad%20Calculator%20Studio"
+             target="_blank" rel="noopener noreferrer"
+             class="mt-3 block w-full rounded-xl bg-slate-900 py-2 text-center text-xs font-bold text-white transition hover:bg-slate-800">
+            สมัครรายเดือนทาง LINE
+          </a>
+        </div>
+
+        <div class="flex flex-col justify-between rounded-2xl border-2 border-amber-400 bg-amber-50/40 p-4">
+          <div>
+            <span class="rounded-full bg-amber-200 px-2.5 py-0.5 text-[10px] font-bold text-amber-900">คุ้มที่สุด • จ่ายครั้งเดียว</span>
+            <p class="mt-2 text-2xl font-extrabold text-slate-900">฿399<span class="text-xs font-medium text-slate-500"> / ตลอดชีพ</span></p>
+            <p class="mt-1 text-[11px] text-slate-600">จ่ายครั้งเดียวจบ + ฟรีสิทธิ์ปรึกษาแอด/ภาพ AI 1 ครั้ง</p>
+          </div>
+          <a href="https://line.me/R/ti/p/@100cmvir?text=%E0%B8%AA%E0%B8%99%E0%B9%83%E0%B8%88%E0%B8%AA%E0%B8%A1%E0%B8%B1%E0%B8%84%E0%B8%A3%20Pro%20%E0%B8%95%E0%B8%A5%E0%B8%AD%E0%B8%94%E0%B8%8A%E0%B8%B5%E0%B8%9E%20399%20%E0%B8%9A%E0%B8%B2%E0%B8%97%20Profit%20%26%20Ad%20Calculator%20Studio"
+             target="_blank" rel="noopener noreferrer"
+             class="mt-3 block w-full rounded-xl bg-amber-500 py-2 text-center text-xs font-bold text-white transition hover:bg-amber-600">
+            สมัครตลอดชีพทาง LINE
+          </a>
+        </div>
+      </div>
+
+      <div class="border-t border-slate-100 pt-4">
+        <label class="mb-1.5 block text-xs font-bold text-slate-700">มีรหัสปลดล็อก (License Key) แล้ว? กรอกที่นี่</label>
+        <div class="flex gap-2">
+          <input id="license-input" type="text" placeholder="เช่น DC-LIFE-PRO"
+                 class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm font-bold uppercase focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/30" />
+          <button onclick="activateLicense()"
+                  class="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-white transition hover:bg-emerald-600 active:scale-95">
+            ปลดล็อก
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+      <div class="mb-4 flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">ตั้งค่าระบบ</h3>
+        <button onclick="closeSettingsModal()" class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="space-y-3 text-xs text-slate-600">
+        <p>ติดต่อสอบถาม/แจ้งปัญหาการใช้งานได้ที่ LINE OA: <b class="text-emerald-600">@100cmvir</b></p>
+        <div class="rounded-xl bg-slate-50 p-3 border border-slate-200">
+          <p class="font-bold text-slate-800 mb-1">สถานะ License ปัจจุบัน</p>
+          <p id="settings-lic-info">โหมดฟรี (Free)</p>
+        </div>
+        <button onclick="deactivateLicense()" class="w-full rounded-xl border border-rose-200 bg-rose-50 py-2 font-bold text-rose-600 hover:bg-rose-100 transition">
+          ออกจากรหัส Pro บนเครื่องนี้
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="mt-12 border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500">
+    <p>© 2026 Profit & Ad Calculator Studio • พัฒนาโดยทีม DC SHOP</p>
+    <a href="https://line.me/R/ti/p/@100cmvir" target="_blank" rel="noopener noreferrer"
+       class="mt-2 inline-flex items-center gap-1.5 font-bold text-emerald-600 hover:underline">
+      <i class="fa-brands fa-line text-sm"></i> ติดต่อทีมงาน / สมัครแพ็กเกจ Pro (@100cmvir)
+    </a>
+  </footer>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 z-[60] hidden -translate-x-1/2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white shadow-xl"></div>
+
+  <script>
+    /* =========================================================
+     * 1. CONFIG & CONSTANTS
+     * ========================================================= */
+    const INV_KEY = 'profit_studio_inventory_v1';
+    const LICENSE_KEY = 'profit_studio_license_v1';
+    const FREE_INV_LIMIT = 3;
+
+    const SUPABASE_URL = 'https://yaeeuxejymukeoltlphi.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_caHxovM_T4zGRbvrmHf70g_Qrvaa4Jd';
+
+    const PLATFORM_PRESETS = {
+      shopee: { label: 'Shopee', fee: 10.0 },
+      tiktok: { label: 'TikTok Shop', fee: 9.0 },
+      lazada: { label: 'Lazada', fee: 10.5 }
+    };
+
+    /* =========================================================
+     * 2. UI HELPERS
+     * ========================================================= */
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function switchTab(tab) {
+      ['chat', 'platform', 'food'].forEach(t => {
+        document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        btn.className = (t === tab ? 'tab-active' : 'tab-inactive') + ' flex-1 min-w-[140px] rounded-xl px-4 py-2.5 text-sm font-bold transition';
+      });
+    }
+
+    function applyStatusStyle(cardId, iconId, badgeId, type, label) {
+      const card = document.getElementById(cardId);
+      const badge = document.getElementById(badgeId);
+      const icon = document.getElementById(iconId);
+      if (type === 'good') {
+        card.className = 'rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-900 shadow-sm transition';
+        badge.className = 'rounded-full bg-emerald-200 px-3 py-1 text-[11px] font-extrabold text-emerald-900';
+        if (icon) icon.className = 'fa-solid fa-circle-check text-xl text-emerald-600';
+      } else if (type === 'warn') {
+        card.className = 'rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-900 shadow-sm transition';
+        badge.className = 'rounded-full bg-amber-200 px-3 py-1 text-[11px] font-extrabold text-amber-900';
+        if (icon) icon.className = 'fa-solid fa-triangle-exclamation text-xl text-amber-600';
+      } else {
+        card.className = 'rounded-2xl border border-rose-200 bg-rose-50 p-5 text-rose-900 shadow-sm transition';
+        badge.className = 'rounded-full bg-rose-200 px-3 py-1 text-[11px] font-extrabold text-rose-900';
+        if (icon) icon.className = 'fa-solid fa-circle-xmark text-xl text-rose-600';
+      }
+      badge.textContent = label;
+    }
+
+    /* =========================================================
+     * 3. CALCULATORS
+     * ========================================================= */
+    function calcChat() {
+      const price = parseFloat(document.getElementById('chat-price').value) || 0;
+      const cost = parseFloat(document.getElementById('chat-cost').value) || 0;
+      const ship = parseFloat(document.getElementById('chat-ship').value) || 0;
+      const ad = parseFloat(document.getElementById('chat-ad').value) || 0;
+
+      const totalCost = cost + ship + ad;
+      const profit = price - totalCost;
+      const margin = price > 0 ? (profit / price) * 100 : 0;
+      const beCpa = Math.max(price - cost - ship, 0);
+      const beRoas = beCpa > 0 ? price / beCpa : 0;
+
+      document.getElementById('chat-total-cost').textContent = `฿${totalCost.toFixed(2)}`;
+      document.getElementById('chat-profit').textContent = `฿${profit.toFixed(2)}`;
+      document.getElementById('chat-margin').textContent = `${margin.toFixed(1)}%`;
+      document.getElementById('chat-be-cpa').textContent = `฿${beCpa.toFixed(2)}`;
+      document.getElementById('chat-be-roas').textContent = `${beRoas.toFixed(2)}x`;
+
+      if (margin >= 25) {
+        applyStatusStyle('chat-status-card', 'chat-status-icon', 'chat-status-badge', 'good', 'กำไรดีมาก');
+        document.getElementById('chat-status-title').textContent = `กำไร ฿${profit.toFixed(2)} / ออเดอร์`;
+        document.getElementById('chat-status-desc').textContent = 'สเกลแอดต่อได้อย่างมั่นใจ เหลือพื้นที่เผื่อต้นทุนแฝง';
+      } else if (profit >= 0) {
+        applyStatusStyle('chat-status-card', 'chat-status-icon', 'chat-status-badge', 'warn', 'กำไรบาง');
+        document.getElementById('chat-status-title').textContent = `กำไร ฿${profit.toFixed(2)} / ออเดอร์`;
+        document.getElementById('chat-status-desc').textContent = 'ควรคุมค่าแอดหรือทำโปรโมชันขายพ่วงเพื่อเพิ่มยอดต่อบิล';
+      } else {
+        applyStatusStyle('chat-status-card', 'chat-status-icon', 'chat-status-badge', 'bad', 'ขาดทุน');
+        document.getElementById('chat-status-title').textContent = `ขาดทุน ฿${Math.abs(profit).toFixed(2)} / ออเดอร์`;
+        document.getElementById('chat-status-desc').textContent = 'ปรับราคาขายขึ้นหรือลดค่าแอดต่อออเดอร์ด่วน';
+      }
+    }
+
+    function applyPlatformPreset() {
+      const key = document.getElementById('plat-platform').value;
+      document.getElementById('plat-fee').value = PLATFORM_PRESETS[key]?.fee ?? 10;
+      calcPlatform();
+    }
+
+    function calcPlatform() {
+      const price = parseFloat(document.getElementById('plat-price').value) || 0;
+      const cost = parseFloat(document.getElementById('plat-cost').value) || 0;
+      const feePct = parseFloat(document.getElementById('plat-fee').value) || 0;
+      const affPct = parseFloat(document.getElementById('plat-aff').value) || 0;
+
+      const feeBaht = price * (feePct / 100);
+      const affBaht = price * (affPct / 100);
+      const netIn = price - feeBaht - affBaht;
+      const profit = netIn - cost;
+      const margin = price > 0 ? (profit / price) * 100 : 0;
+
+      document.getElementById('plat-fee-baht').textContent = `-฿${feeBaht.toFixed(2)}`;
+      document.getElementById('plat-aff-baht').textContent = `-฿${affBaht.toFixed(2)}`;
+      document.getElementById('plat-net-in').textContent = `฿${netIn.toFixed(2)}`;
+      document.getElementById('plat-profit').textContent = `฿${profit.toFixed(2)}`;
+      document.getElementById('plat-margin').textContent = `${margin.toFixed(1)}%`;
+
+      if (margin >= 20) {
+        applyStatusStyle('plat-status-card', 'plat-status-icon', 'plat-status-badge', 'good', 'คุ้มค่า');
+        document.getElementById('plat-status-title').textContent = `กำไร ฿${profit.toFixed(2)} / ชิ้น`;
+        document.getElementById('plat-status-desc').textContent = 'เหลือพื้นที่สำหรับจัดโปรโค้ดส่วนลดหรือเพิ่มค่าคอม Affiliate';
+      } else if (profit >= 0) {
+        applyStatusStyle('plat-status-card', 'plat-status-icon', 'plat-status-badge', 'warn', 'เริ่มตึง');
+        document.getElementById('plat-status-title').textContent = `กำไร ฿${profit.toFixed(2)} / ชิ้น`;
+        document.getElementById('plat-status-desc').textContent = 'ระวังช่วงแคมเปญดับเบิลเดทที่มีค่าธรรมเนียมเพิ่ม';
+      } else {
+        applyStatusStyle('plat-status-card', 'plat-status-icon', 'plat-status-badge', 'bad', 'ขาดทุน');
+        document.getElementById('plat-status-title').textContent = `ขาดทุน ฿${Math.abs(profit).toFixed(2)} / ชิ้น`;
+        document.getElementById('plat-status-desc').textContent = 'ควรปรับราคาขายหน้าแอปหรือลด % Affiliate ลง';
+      }
+    }
+
+    function calcFood() {
+      const ingPerDish = parseFloat(document.getElementById('food-ing').value) || 0;
+      const seasonPct = parseFloat(document.getElementById('food-season').value) || 0;
+      const seasoningCost = ingPerDish * (seasonPct / 100);
+      const pack = parseFloat(document.getElementById('food-pack').value) || 0;
+      const energy = parseFloat(document.getElementById('food-energy').value) || 0;
+      const overhead = pack + energy;
+      const totalCostPerDish = ingPerDish + seasoningCost + overhead;
+
+      const priceShop = parseFloat(document.getElementById('food-price-shop').value) || 0;
+      const gpPct = parseFloat(document.getElementById('food-gp-pct').value) || 0;
+      const priceApp = parseFloat(document.getElementById('food-price-app').value) || 0;
+      const adCost = parseFloat(document.getElementById('food-ad').value) || 0;
+
+      const gpHasVat = document.getElementById('food-gp-vat')?.checked ?? false;
+      const effectiveGpPct = gpHasVat ? (gpPct * 1.07) : gpPct;
+      const gpFactor = Math.max(1 - (effectiveGpPct / 100), 0.01);
+
+      const foodCostPct = priceShop > 0 ? (totalCostPerDish / priceShop) * 100 : 0;
+      const profitShop = priceShop - totalCostPerDish - adCost;
+      const profitApp = priceApp * gpFactor - totalCostPerDish - adCost;
+
+      const rec30 = totalCostPerDish / 0.30;
+      const rec35 = totalCostPerDish / 0.35;
+      const recApp = (totalCostPerDish + adCost) / gpFactor;
+      const recAppMatch = Math.max(priceShop, totalCostPerDish + adCost) / gpFactor;
+      const recAppPromo = recAppMatch / 0.90;
+
+      document.getElementById('food-cost-pct').textContent = `${foodCostPct.toFixed(1)}%`;
+      document.getElementById('food-total-cost').textContent = `฿${totalCostPerDish.toFixed(2)}`;
+      document.getElementById('food-breakdown-ing').textContent = `฿${ingPerDish.toFixed(2)}`;
+      document.getElementById('food-breakdown-season').textContent = `฿${seasoningCost.toFixed(2)}`;
+      document.getElementById('food-breakdown-overhead').textContent = `฿${overhead.toFixed(2)}`;
+      document.getElementById('food-profit-shop').textContent = `฿${profitShop.toFixed(2)}`;
+      document.getElementById('food-profit-app').textContent = `฿${profitApp.toFixed(2)}`;
+
+      document.getElementById('food-rec-30').textContent = `฿${Math.ceil(rec30)}`;
+      document.getElementById('food-rec-35').textContent = `฿${Math.ceil(rec35)}`;
+      const gpEffEl = document.getElementById('food-gp-effective');
+      if (gpEffEl) gpEffEl.textContent = `${effectiveGpPct.toFixed(1)}%`;
+      document.getElementById('food-rec-app').textContent = `฿${Math.ceil(recApp)}`;
+      const matchEl = document.getElementById('food-rec-app-match');
+      if (matchEl) matchEl.textContent = `฿${Math.ceil(recAppMatch)}`;
+      const promoEl = document.getElementById('food-rec-app-promo');
+      if (promoEl) promoEl.textContent = `฿${Math.ceil(recAppPromo)}`;
+
+      if (foodCostPct <= 35) {
+        applyStatusStyle('food-status-card', 'food-status-icon', 'food-status-badge', 'good', 'เกณฑ์ดี (≤ 35%)');
+        document.getElementById('food-status-desc').textContent = 'มีพื้นที่เหลือสำหรับค่าเช่า ค่าแรง และค่าแอด';
+      } else if (foodCostPct <= 40) {
+        applyStatusStyle('food-status-card', 'food-status-icon', 'food-status-badge', 'warn', 'เริ่มตึง (36%-40%)');
+        document.getElementById('food-status-desc').textContent = 'ควรปรับปริมาณวัตถุดิบหรือจัดเซ็ตคู่เครื่องดื่มเพิ่มกำไร';
+      } else {
+        applyStatusStyle('food-status-card', 'food-status-icon', 'food-status-badge', 'bad', 'เสี่ยงขาดทุน (> 40%)');
+        document.getElementById('food-status-desc').textContent = 'ต้นทุนอาหารสูงเกินเกณฑ์ โดยเฉพาะเมื่อขายผ่านเดลิเวอรี';
+      }
+    }
+
+    function copySummary(mode) {
+      let text = '';
+      if (mode === 'chat') {
+        const name = document.getElementById('chat-name').value || 'สินค้าไม่ระบุชื่อ';
+        text = `📊 สรุปกำไร (แชต FB/LINE): ${name}\nต้นทุนรวม: ${document.getElementById('chat-total-cost').textContent}\nกำไรสุทธิ: ${document.getElementById('chat-profit').textContent} (${document.getElementById('chat-margin').textContent})\nBE CPA: ${document.getElementById('chat-be-cpa').textContent}`;
+      } else if (mode === 'platform') {
+        const name = document.getElementById('plat-name').value || 'สินค้าไม่ระบุชื่อ';
+        text = `📊 สรุปกำไร (แพลตฟอร์ม): ${name}\nเงินเข้าสุทธิ: ${document.getElementById('plat-net-in').textContent}\nกำไรสุทธิ: ${document.getElementById('plat-profit').textContent} (${document.getElementById('plat-margin').textContent})`;
+      } else {
+        const name = document.getElementById('food-name').value || 'เมนูไม่ระบุชื่อ';
+        text = `🍽️ สรุปต้นทุนอาหาร: ${name}\nต้นทุนรวม: ${document.getElementById('food-total-cost').textContent} (FC ${document.getElementById('food-cost-pct').textContent})\nกำไรหน้าร้าน: ${document.getElementById('food-profit-shop').textContent}\nกำไรบนแอป: ${document.getElementById('food-profit-app').textContent}\nราคาแอปแนะนำ (เท่าหน้าร้าน): ${document.getElementById('food-rec-app-match').textContent}`;
+      }
+      navigator.clipboard?.writeText(text).then(() => showToast('คัดลอกสรุปเรียบร้อยแล้ว!')).catch(() => showToast('ไม่สามารถคัดลอกได้'));
+    }
+
+    /* =========================================================
+     * 4. INVENTORY (LOCALSTORAGE)
+     * ========================================================= */
+    function getInventory() {
+      try { return JSON.parse(localStorage.getItem(INV_KEY)) || []; }
+      catch { return []; }
+    }
+
+    function saveToInventory(mode) {
+      const inv = getInventory();
+      if (!getLicense() && inv.length >= FREE_INV_LIMIT) {
+        openProModal();
+        return showToast('โหมดฟรีบันทึกได้ 3 รายการ อัปเกรดเป็น Pro เพื่อบันทึกไม่จำกัด');
+      }
+
+      let item = { id: Date.now(), mode, date: new Date().toLocaleDateString('th-TH') };
+      if (mode === 'chat') {
+        item.name = document.getElementById('chat-name').value || 'สินค้าไม่ระบุชื่อ';
+        item.metric = document.getElementById('chat-status-title').textContent;
+        item.badge = 'แชต FB/LINE';
+      } else if (mode === 'platform') {
+        const key = document.getElementById('plat-platform').value;
+        item.name = document.getElementById('plat-name').value || 'สินค้าไม่ระบุชื่อ';
+        item.metric = document.getElementById('plat-status-title').textContent;
+        item.badge = PLATFORM_PRESETS[key]?.label || 'Platform';
+      } else {
+        item.name = document.getElementById('food-name').value || 'เมนูไม่ระบุชื่อ';
+        item.metric = `ต้นทุน ${document.getElementById('food-total-cost').textContent} | FC ${document.getElementById('food-cost-pct').textContent}`;
+        item.badge = 'Food Cost';
+      }
+
+      inv.unshift(item);
+      localStorage.setItem(INV_KEY, JSON.stringify(inv));
+      renderInventory();
+      showToast('บันทึกเข้าคลังเรียบร้อยแล้ว!');
+    }
+
+    function deleteInventoryItem(id) {
+      const inv = getInventory().filter(x => x.id !== id);
+      localStorage.setItem(INV_KEY, JSON.stringify(inv));
+      renderInventory();
+    }
+
+    function clearInventory() {
+      if (!confirm('ต้องการล้างคลังสินค้าทั้งหมดใช่ไหม?')) return;
+      localStorage.removeItem(INV_KEY);
+      renderInventory();
+    }
+
+    function renderInventory() {
+      const list = document.getElementById('inv-list');
+      const inv = getInventory();
+      if (inv.length === 0) {
+        list.innerHTML = `<div class="col-span-full rounded-xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-400">ยังไม่มีรายการที่บันทึกไว้</div>`;
+        return;
+      }
+      list.innerHTML = inv.map(item => `
+        <div class="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="rounded-full bg-white border border-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-600">${item.badge}</span>
+              <h4 class="mt-1.5 text-sm font-extrabold text-slate-900">${item.name}</h4>
+            </div>
+            <button onclick="deleteInventoryItem(${item.id})" class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash text-xs"></i></button>
+          </div>
+          <div class="mt-2 flex items-center justify-between text-[11px] font-medium text-slate-500">
+            <span class="font-bold text-slate-700">${item.metric}</span>
+            <span>${item.date}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* =========================================================
+     * 5. PRO LICENSE SYSTEM (SUPABASE LIVE)
+     * ========================================================= */
+    function getLicense() {
+      try {
+        const lic = JSON.parse(localStorage.getItem(LICENSE_KEY));
+        if (!lic) return null;
+        if (lic.plan === 'monthly' && lic.expiresAt && Date.now() > lic.expiresAt) {
+          localStorage.removeItem(LICENSE_KEY);
+          return null;
+        }
+        return lic;
+      } catch { return null; }
+    }
+
+    function updateProBadge() {
+      const lic = getLicense();
+      const btn = document.getElementById('pro-status-btn');
+      const label = document.getElementById('pro-status-label');
+      const note = document.getElementById('inv-limit-note');
+      const settingsInfo = document.getElementById('settings-lic-info');
+
+      if (lic && lic.plan === 'lifetime') {
+        btn.className = 'inline-flex items-center gap-1.5 rounded-xl bg-emerald-100 border border-emerald-300 px-3 py-2 text-xs font-extrabold text-emerald-900 transition';
+        label.textContent = 'PRO ตลอดชีพ';
+        if (note) note.textContent = 'สถานะ PRO ตลอดชีพ: บันทึกคลังสินค้าได้ไม่จำกัด';
+        if (settingsInfo) settingsInfo.textContent = `PRO ตลอดชีพ (รหัส: ${lic.code})`;
+      } else if (lic && lic.plan === 'monthly') {
+        const days = Math.max(Math.ceil((lic.expiresAt - Date.now()) / 86400000), 1);
+        btn.className = 'inline-flex items-center gap-1.5 rounded-xl bg-indigo-100 border border-indigo-300 px-3 py-2 text-xs font-extrabold text-indigo-900 transition';
+        label.textContent = `PRO (${days} วัน)`;
+        if (note) note.textContent = `สถานะ PRO รายเดือน (เหลือ ${days} วัน): บันทึกได้ไม่จำกัด`;
+        if (settingsInfo) settingsInfo.textContent = `PRO รายเดือน เหลือ ${days} วัน (รหัส: ${lic.code})`;
+      } else {
+        btn.className = 'inline-flex items-center gap-1.5 rounded-xl bg-amber-100 border border-amber-300 px-3 py-2 text-xs font-extrabold text-amber-900 hover:bg-amber-200 transition';
+        label.textContent = 'Free / อัปเกรด';
+        if (note) note.textContent = 'โหมดฟรีบันทึกได้สูงสุด 3 รายการ (ข้อมูลเก็บในเครื่องนี้)';
+        if (settingsInfo) settingsInfo.textContent = 'โหมดฟรี (Free)';
+      }
+    }
+
+    function openProModal() {
+      const modal = document.getElementById('pro-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeProModal() {
+      const modal = document.getElementById('pro-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openSettingsModal() {
+      updateProBadge();
+      const modal = document.getElementById('settings-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById('settings-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function deactivateLicense() {
+      localStorage.removeItem(LICENSE_KEY);
+      updateProBadge();
+      closeSettingsModal();
+      showToast('ออกจากรหัส Pro บนเครื่องนี้แล้ว');
+    }
+
+    async function activateLicense() {
+      const input = document.getElementById('license-input');
+      const code = (input?.value || '').trim().toUpperCase();
+      if (!code) return showToast('กรุณากรอกรหัสปลดล็อก');
+
+      showToast('กำลังตรวจสอบรหัส...');
+
+      try {
+        const res = await fetch(
+          `${SUPABASE_URL}/rest/v1/licenses?code=eq.${encodeURIComponent(code)}&select=*`,
+          {
+            headers: {
+              apikey: SUPABASE_KEY,
+              Authorization: `Bearer ${SUPABASE_KEY}`
+            }
+          }
+        );
+
+        if (!res.ok) throw new Error('API Error');
+        const rows = await res.json();
+
+        if (!rows || rows.length === 0) {
+          return showToast('ไม่พบรหัสนี้ในระบบ');
+        }
+
+        const lic = rows[0];
+        if (!lic.is_active) {
+          return showToast('รหัสนี้ถูกปิดใช้งานแล้ว');
+        }
+
+        if (lic.plan === 'lifetime') {
+          localStorage.setItem(LICENSE_KEY, JSON.stringify({ code: lic.code, plan: 'lifetime' }));
+          updateProBadge();
+          closeProModal();
+          return showToast('ปลดล็อก PRO ตลอดชีพเรียบร้อย!');
+        }
+
+        if (lic.plan === 'monthly') {
+          const expiresAt = lic.expires_at ? new Date(lic.expires_at).getTime() : 0;
+          if (!expiresAt || Date.now() > expiresAt) {
+            return showToast('รหัสรายเดือนนี้หมดอายุแล้ว กรุณาต่ออายุทาง LINE');
+          }
+          localStorage.setItem(LICENSE_KEY, JSON.stringify({ code: lic.code, plan: 'monthly', expiresAt }));
+          updateProBadge();
+          closeProModal();
+          return showToast('ปลดล็อก PRO รายเดือนเรียบร้อย!');
+        }
+
+        showToast('ประเภทแพ็กเกจไม่ถูกต้อง');
+      } catch (err) {
+        console.error(err);
+        showToast('เชื่อมต่อระบบตรวจสอบไม่สำเร็จ กรุณาลองใหม่');
+      }
+    }
+
+    /* =========================================================
+     * 6. INITIALIZE
+     * ========================================================= */
+    window.onload = () => {
+      calcChat();
+      calcPlatform();
+      calcFood();
+      renderInventory();
+      updateProBadge();
+    };
+  </script>
+</body>
+</html>
