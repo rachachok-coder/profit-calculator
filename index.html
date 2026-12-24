@@ -759,8 +759,7 @@
           `${SUPABASE_URL}/rest/v1/licenses?code=eq.${encodeURIComponent(code)}&select=*`,
           {
             headers: {
-              apikey: SUPABASE_KEY,
-              Authorization: `Bearer ${SUPABASE_KEY}`
+              apikey: SUPABASE_KEY
             }
           }
         );
